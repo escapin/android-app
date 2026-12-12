@@ -18,4 +18,17 @@
     <string name="sign_up_username_checking">Vérification de la disponibilité…</string>
     <string name="sign_up_username_available">Identifiant disponible</string>
     <string name="sign_up_username_taken">Cet identifiant est déjà pris</string>
+
+    <string name="sign_up_success">Bienvenue sur Escapin, @%1$s !</string>
+
+    <string name="sign_up_error_email_taken">Un compte existe déjà avec cet email.</string>
+    <string name="sign_up_error_email_invalid">Cet email n\'est pas valide.</string>
+    <string name="sign_up_error_password_too_short">8 caractères minimum.</string>
+    <string name="sign_up_error_password_invalid">Mot de passe invalide (8 à 128 caractères).</string>
+    <string name="sign_up_error_password_compromised">Ce mot de passe apparaît dans une fuite de données. Choisis-en un autre.</string>
+    <string name="sign_up_error_rate_limited">Trop de tentatives. Réessaie dans une minute.</string>
+    <string name="sign_up_error_network">Impossible de joindre le serveur. Vérifie ta connexion.</string>
+    <string name="sign_up_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>
+    <string name="sign_up_error_login_failed">Ton compte est créé ! Connecte-toi pour continuer.</string>
+    <string name="sign_up_error_unknown">Une erreur est survenue. Réessaie.</string>
 </resources>
