@@ -69,6 +69,9 @@ object Sizes {
     val avatarM = 40.dp
     val avatarXl = 96.dp
 
+    // badges
+    val badge = 20.dp           // pastille jaune « 2 » de l'onglet Demandes
+
     // images
     val thumbnail = 56.dp
     val authHeader = 240.dp     // fond de carte en haut des écrans de connexion / inscription
@@ -76,4 +79,8 @@ object Sizes {
     val navBar = 64.dp
     val souvenirCover = 300.dp  // photo en haut de la page détail d'un souvenir
     val souvenirPhoto = 100.dp  // vignettes de la galerie d'un souvenir
-}
+    val friendThumbnail = 48.dp // photo de la dernière activité d'un ami (liste Amis)
+    val headerIcon = 40.dp      // grande icône rose à droite du titre « Amis »
+
+    val cardButton = 125.dp // boutons Refuser / Accepter des cartes de demande
+}

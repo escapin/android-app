@@ -63,4 +63,34 @@
     <string name="souvenir_cancel">Annuler</string>
     <string name="souvenir_save">Enregistrer</string>
     <string name="date_picker_ok">OK</string>
-</resources>
+
+    <!-- Amis (liste d'amis et demandes) -->
+    <string name="amis_title">Amis</string>
+    <string name="amis_search_placeholder">Ajouter un ami par pseudo</string>
+    <string name="amis_search_send">Envoyer la demande</string>
+    <string name="amis_tab_friends">Mes amis · %1$d</string>
+    <string name="amis_tab_requests">Demandes</string>
+    <string name="amis_recently_active">Récemment actifs</string>
+    <string name="amis_requests_received">Demandes reçues</string>
+    <string name="amis_mutual_friends">%1$s · %2$d amis en commun</string>
+    <string name="amis_activity">%1$s · %2$s</string>
+    <string name="amis_refuse">Refuser</string>
+    <string name="amis_accept">Accepter</string>
+    <string name="amis_request_delete">Supprimer</string>
+    <string name="amis_request_add">Ajouter</string>
+    <string name="amis_remove">Retirer %1$s de tes amis</string>
+    <string name="amis_remove_title">Retirer %1$s ?</string>
+    <string name="amis_remove_text">%1$s ne fera plus partie de tes amis. Tu pourras lui renvoyer une demande plus tard.</string>
+    <string name="amis_remove_confirm">Retirer</string>
+    <string name="amis_cancel">Annuler</string>
+    <string name="amis_empty_friends">Tu n’as pas encore d’amis. Ajoute-en un avec son pseudo !</string>
+    <string name="amis_empty_requests">Aucune demande en attente.</string>
+    <string name="amis_request_sent">Demande envoyée à @%1$s</string>
+    <!-- Temps écoulé depuis la dernière activité : « 2 h », « hier », « 3 j » -->
+    <string name="time_now">à l’instant</string>
+    <string name="time_minutes">%1$d min</string>
+    <string name="time_hours">%1$d h</string>
+    <string name="time_yesterday">hier</string>
+    <string name="time_days">%1$d j</string>
+    <string name="time_weeks">%1$d sem</string>
+</resources>

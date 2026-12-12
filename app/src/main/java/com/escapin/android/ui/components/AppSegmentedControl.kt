@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,8 +37,12 @@ import com.escapin.android.ui.theme.Spacing
  * Sélecteur à onglets en forme de pilule : l'option choisie est une pilule `primary`, les autres
  * restent en texte secondaire sur fond crème.
  *
- * Maquettes : toggle « Connexion / Inscription » des écrans d'auth. Les options se partagent la
- * largeur à parts égales : la contraindre via `modifier` (ex. `Modifier.fillMaxWidth(0.6f)`).
+ * Maquettes : toggle « Connexion / Inscription » des écrans d'auth, « Mes amis / Demandes » de la
+ * page Amis. Les options se partagent la largeur à parts égales : la contraindre via `modifier`
+ * (ex. `Modifier.fillMaxWidth(0.6f)`).
+ *
+ * @param badges nombre affiché dans une pastille jaune à droite de chaque option (même ordre que
+ *   [options]). `null` ou `0` = pas de pastille. Vide par défaut : aucune pastille.
  */
 @Composable
 fun AppSegmentedControl(
@@ -44,6 +50,7 @@ fun AppSegmentedControl(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    badges: List<Int?> = emptyList(),
 ) {
     val colors = AppTheme.colors
 
@@ -80,15 +87,46 @@ fun AppSegmentedControl(
             ) {
                 // Surface impose sa taille min à son contenu : la Box sert à centrer le texte.
                 Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = option,
-                        style = AppTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = Spacing.s),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = option,
+                            style = AppTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            // Le texte rétrécit (avec « … ») plutôt que de pousser la pastille dehors.
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        val count = badges.getOrNull(index)
+                        if (count != null && count > 0) CountBadge(count)
+                    }
                 }
             }
         }
+    }
+}
+
+/** Pastille jaune avec un nombre (« 2 » demandes). Au-delà de 99 : « 99+ ». */
+@Composable
+private fun CountBadge(count: Int) {
+    val colors = AppTheme.colors
+    Box(
+        modifier = Modifier
+            .defaultMinSize(minWidth = Sizes.badge, minHeight = Sizes.badge)
+            .background(colors.accent, Shapes.pill)
+            .padding(horizontal = Spacing.xs),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = if (count > 99) "99+" else count.toString(),
+            style = AppTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = colors.onAccent,
+            maxLines = 1,
+        )
     }
 }
 
@@ -112,6 +150,13 @@ private fun AppSegmentedControlPreview() {
                     modifier = Modifier.width(260.dp),
                 )
             }
+            AppSegmentedControl(
+                options = listOf("Mes amis · 24", "Demandes"),
+                selectedIndex = 0,
+                onSelect = {},
+                badges = listOf(null, 2),
+                modifier = Modifier.width(320.dp),
+            )
         }
     }
 }
