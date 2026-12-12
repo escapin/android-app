@@ -83,4 +83,6 @@ object Sizes {
     val headerIcon = 40.dp      // grande icône rose à droite du titre « Amis »
 
     val cardButton = 125.dp // boutons Refuser / Accepter des cartes de demande
+    val profilBanner = 200.dp   // bannière en haut de la page Profil
+    val voyageThumbnail = 64.dp // vignette d'un voyage (liste « Mes voyages » du profil)
 }

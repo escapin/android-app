@@ -93,4 +93,43 @@
     <string name="time_yesterday">hier</string>
     <string name="time_days">%1$d j</string>
     <string name="time_weeks">%1$d sem</string>
+
+    <!-- Profil (page) -->
+    <string name="profil_settings">Paramètres</string>
+    <string name="profil_edit">Modifier le profil</string>
+    <string name="profil_more_countries">+%1$d</string>
+    <string name="profil_trips">Mes voyages</string>
+    <string name="profil_trips_empty">Pas encore de voyage. Épingle ton premier lieu sur la carte !</string>
+    <plurals name="profil_stat_pins">
+        <item quantity="one">pin</item>
+        <item quantity="many">pins</item>
+        <item quantity="other">pins</item>
+    </plurals>
+    <string name="profil_stat_countries">pays</string>
+    <plurals name="profil_stat_friends">
+        <item quantity="one">ami</item>
+        <item quantity="many">amis</item>
+        <item quantity="other">amis</item>
+    </plurals>
+    <!-- « Août 2026, 12 pins » -->
+    <plurals name="profil_trip_meta">
+        <item quantity="one">%1$s, %2$d pin</item>
+        <item quantity="many">%1$s, %2$d pins</item>
+        <item quantity="other">%1$s, %2$d pins</item>
+    </plurals>
+
+    <!-- Profil (modification) -->
+    <string name="profil_edit_title">Modifier le profil</string>
+    <string name="profil_change_banner">Changer la bannière</string>
+    <string name="profil_change_photo">Changer la photo</string>
+    <string name="profil_field_pseudo">Pseudo</string>
+    <string name="profil_field_first_name">Prénom</string>
+    <string name="profil_field_last_name">Nom</string>
+    <string name="profil_field_email">Email</string>
+    <string name="profil_field_city">Ville</string>
+    <string name="profil_field_city_placeholder">Bruxelles</string>
+    <string name="profil_pseudo_invalid">3 à 30 caractères : lettres, chiffres, point, tiret ou tiret bas</string>
+    <string name="profil_email_invalid">Adresse email invalide</string>
+    <string name="profil_cancel">Annuler</string>
+    <string name="profil_save">Enregistrer</string>
 </resources>

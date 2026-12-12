@@ -24,19 +24,22 @@ import com.escapin.android.data.auth.GoogleSignInResult
 import com.escapin.android.data.auth.signInWithGoogle
 import com.escapin.android.data.model.AmisExemple
 import com.escapin.android.data.model.DemandesExemple
+import com.escapin.android.data.model.ProfilExemple
 import com.escapin.android.data.model.SouvenirExemple
 import com.escapin.android.data.model.enAmi
 import com.escapin.android.ui.components.AppBottomNavBar
 import com.escapin.android.ui.components.AppTab
 import com.escapin.android.ui.screens.amis.AmisScreen
 import com.escapin.android.ui.screens.auth.SignInScreen
+import com.escapin.android.ui.screens.profil.ProfilEditScreen
+import com.escapin.android.ui.screens.profil.ProfilScreen
 import com.escapin.android.ui.screens.souvenir.SouvenirDetailScreen
 import com.escapin.android.ui.screens.souvenir.SouvenirEditScreen
 import com.escapin.android.ui.screens.souvenir.partagerSouvenir
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
-// TEMPORAIRE : true = l'app s'ouvre sur la démo (pages Amis et Souvenir), false = sur la connexion.
+// TEMPORAIRE : true = l'app s'ouvre sur la démo (pages Amis, Souvenir et Profil), false = sur la connexion.
 // À supprimer quand la navigation entre les écrans existera.
 private const val SHOW_DEMO = true
 
@@ -92,16 +95,55 @@ class MainActivity : ComponentActivity() {
 }
 
 // TEMPORAIRE : passe d'une page à l'autre avec la barre du bas, en attendant une vraie navigation.
-// Seules les pages Souvenirs et Amis existent : Carte et Profil ne font rien pour l'instant.
+// Seules les pages Souvenirs, Amis et Profil existent : Carte ne fait rien pour l'instant.
 @Composable
 private fun DemoApp() {
     var onglet by rememberSaveable { mutableStateOf(AppTab.Amis) }
     val changerOnglet: (AppTab) -> Unit = { tab ->
-        if (tab == AppTab.Souvenirs || tab == AppTab.Amis) onglet = tab
+        if (tab != AppTab.Carte) onglet = tab
     }
     when (onglet) {
         AppTab.Amis -> AmisDemo(onSelectTab = changerOnglet)
+        AppTab.Profil -> ProfilDemo(onSelectTab = changerOnglet)
         else -> SouvenirDemo(onSelectTab = changerOnglet)
+    }
+}
+
+// TEMPORAIRE : page Profil (affichage + modification) avec le faux profil, en attendant la
+// navigation et l'appel au back.
+@Composable
+private fun ProfilDemo(onSelectTab: (AppTab) -> Unit) {
+    // Comme pour le souvenir : le profil vit ici, les écrans ne font qu'afficher.
+    var profil by remember { mutableStateOf(ProfilExemple) }
+    var enModification by remember { mutableStateOf(false) }
+
+    // Bouton retour du téléphone pendant la modification = Annuler (sinon il fermerait l'app).
+    BackHandler(enabled = enModification) { enModification = false }
+
+    if (enModification) {
+        // Pas de barre du bas pendant la modification : on enregistre ou on annule d'abord.
+        ProfilEditScreen(
+            profil = profil,
+            onSave = { modifie ->
+                // TEMPORAIRE : le back recevra le profil modifié (et les images à envoyer).
+                profil = modifie
+                enModification = false
+            },
+            onCancel = { enModification = false },
+        )
+    } else {
+        Scaffold(
+            bottomBar = { AppBottomNavBar(selected = AppTab.Profil, onSelect = onSelectTab) },
+            containerColor = AppTheme.colors.backgroundWarm,
+        ) { innerPadding ->
+            ProfilScreen(
+                profil = profil,
+                onEdit = { enModification = true },
+                // onSettings non branché : l'engrenage est visuel pour l'instant.
+                // Seulement le bas : la bannière doit monter jusqu'en haut de l'écran.
+                modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+            )
+        }
     }
 }
 
