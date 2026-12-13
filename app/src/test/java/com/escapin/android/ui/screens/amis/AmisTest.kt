@@ -2,6 +2,8 @@ package com.escapin.android.ui.screens.amis
 
 import com.escapin.android.data.model.ActiviteAmi
 import com.escapin.android.data.model.Ami
+import com.escapin.android.data.model.DemandeAmi
+import com.escapin.android.data.model.UtilisateurTrouve
 import com.escapin.android.ui.screens.amis.Anciennete.Unite
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -58,4 +60,18 @@ class AmisTest {
 
     @Test
     fun blankPseudo_isEmpty() = assertEquals("", normaliserPseudo("  @ "))
+
+    // ─── statutUtilisateur : bouton d'un résultat de recherche ───
+
+    @Test
+    fun searchResult_status() {
+        val amis = listOf(Ami(id = "1", nom = "Lina", pseudo = "lina.b"))
+        val demandes = listOf(DemandeAmi(id = "3", nom = "Jules", pseudo = "jules.surf"))
+        fun statut(id: String) = statutUtilisateur(UtilisateurTrouve(id, "x", "x"), amis, demandes, setOf("5"))
+
+        assertEquals(StatutUtilisateur.Ami, statut("1"))
+        assertEquals(StatutUtilisateur.DemandeRecue, statut("3"))
+        assertEquals(StatutUtilisateur.DemandeEnvoyee, statut("5"))
+        assertEquals(StatutUtilisateur.Aucun, statut("7"))
+    }
 }
