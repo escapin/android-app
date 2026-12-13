@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map pin (mine, yellow): colored body with a white core -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="33dp"
+    android:viewportWidth="24"
+    android:viewportHeight="33">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18.816,11.88C18.816,15.647 15.764,18.7 12,18.7C8.236,18.7 5.184,15.647 5.184,11.88C5.184,8.113 8.236,5.06 12,5.06C15.764,5.06 18.816,8.113 18.816,11.88Z" />
+    <path
+        android:fillColor="#FFC629"
+        android:fillType="evenOdd"
+        android:pathData="M0.127,11.88C0.127,5.28 5.404,0 12,0C18.596,0 23.873,5.28 23.873,11.88C23.873,20.68 12,33 12,33C12,33 0.127,20.68 0.127,11.88ZM12,18.7C15.764,18.7 18.816,15.647 18.816,11.88C18.816,8.113 15.764,5.06 12,5.06C8.236,5.06 5.184,8.113 5.184,11.88C5.184,15.647 8.236,18.7 12,18.7Z" />
+</vector>
