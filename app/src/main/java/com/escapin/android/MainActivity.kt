@@ -18,6 +18,8 @@ import com.escapin.android.data.auth.signInWithGoogle
 import com.escapin.android.ui.screens.auth.AuthEvent
 import com.escapin.android.ui.screens.auth.AuthScreen
 import com.escapin.android.ui.screens.auth.AuthViewModel
+import com.escapin.android.ui.screens.auth.SignInScreen
+import com.escapin.android.ui.screens.map.MapScreen
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
