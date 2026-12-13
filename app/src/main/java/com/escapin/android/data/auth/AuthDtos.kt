@@ -1,0 +1,46 @@
+package com.escapin.android.data.auth
+
+import kotlinx.serialization.Serializable
+
+/** POST /users */
+@Serializable
+data class RegisterBody(
+    val pseudo: String,
+    val email: String,
+    val password: String,
+    val name: String? = null,
+    val surname: String? = null,
+    val cguAccepted: Boolean,
+)
+
+/** Response POST /users */
+@Serializable
+data class UserDto(
+    val id: Long,
+    val pseudo: String,
+    val name: String? = null,
+    val surname: String? = null,
+)
+
+/** POST /sessions */
+@Serializable
+data class LoginBody(
+    val email: String,
+    val password: String,
+    val deviceName: String? = null,
+)
+
+/** Response POST /sessions */
+@Serializable
+data class TokenDto(
+    val accessToken: String,
+    val refreshToken: String,
+    val expiresIn: Long,
+)
+
+/** Response GET /pseudo-availability */
+@Serializable
+data class PseudoAvailabilityDto(
+    val pseudo: String,
+    val available: Boolean,
+)

@@ -13,7 +13,7 @@ private object Palette {
     val White     = Color(0xFFFFFFFF)
     val Pink500   = Color(0xFFD62A6E)
     val Yellow400 = Color(0xFFE8B931)
-    val Navy900   = Color(0xFF1C2340)
+    val Navy900   = Color(0xFF323349)
     val Gray500   = Color(0xFF6B7280)
     val Gray300   = Color(0xFFD1D5DB)
     val Gray200   = Color(0xFFE5E7EB)
@@ -57,6 +57,7 @@ data class AppColors(
     val disabled: Color,
     val onDisabled: Color,
     val error: Color,
+    val success: Color,
     val facebook: Color,
     val google: List<Color>,
     val github: Color,
@@ -87,6 +88,7 @@ val LightAppColors = AppColors(
     disabled = Palette.Gray200,
     onDisabled = Palette.Gray500,
     error = Palette.Red600,
+    success = Palette.Green600,
     facebook = Palette.Facebook,
     // Ordre d'un sweepGradient (départ à droite, sens horaire) : bleu, vert, jaune, rouge, bleu.
     github = Palette.GitHub,

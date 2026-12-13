@@ -1,10 +1,12 @@
 package com.escapin.android.ui.screens.auth
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.R
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.BorderWidth
@@ -33,9 +37,9 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-// Éléments communs aux écrans Connexion et Inscription.
+// Toggle and main button width in the mockups (~60% of the screen).
+internal const val NarrowWidthFraction = 0.6f
 
-/** Fond de carte estompé qui se fond dans le fond de l'écran, avec le logo en bas. */
 @Composable
 internal fun AuthHeader(modifier: Modifier = Modifier) {
     val background = AppTheme.colors.backgroundWarm
@@ -69,7 +73,6 @@ internal fun AuthHeader(modifier: Modifier = Modifier) {
     }
 }
 
-/** Ligne « —— OU —— » entre la connexion classique et les réseaux sociaux. */
 @Composable
 internal fun OrDivider(modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
@@ -89,7 +92,6 @@ internal fun OrDivider(modifier: Modifier = Modifier) {
     }
 }
 
-/** Boutons Google, Facebook et GitHub côte à côte, de même largeur. */
 @Composable
 internal fun SocialSignInButtons(
     onGoogleClick: () -> Unit,
@@ -107,7 +109,6 @@ internal fun SocialSignInButtons(
             container = colors.surface,
             border = BorderStroke(BorderWidth.focus, Brush.sweepGradient(colors.google)),
         ) {
-            // Image et pas Icon : le « G » garde ses couleurs de marque.
             Image(
                 painter = painterResource(R.drawable.ic_google),
                 contentDescription = stringResource(R.string.auth_google),
@@ -146,7 +147,37 @@ private fun RowScope.SocialButton(
         color = container,
         border = border,
     ) {
-        // Surface impose sa taille min à son contenu : la Box sert à centrer l'icône.
         Box(contentAlignment = Alignment.Center) { icon() }
+    }
+}
+
+
+@Preview(showBackground = true, name = "Auth Header")
+@Composable
+private fun AuthHeaderPreview() {
+    AppTheme {
+        AuthHeader(
+            modifier = Modifier.background(AppTheme.colors.backgroundWarm)
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Auth Block Combined")
+@Composable
+private fun AuthDividerAndSocialPreview() {
+    AppTheme {
+        Column (
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(AppTheme.colors.backgroundWarm)
+                .padding(horizontal = Spacing.l, vertical = Spacing.m)
+        ) {
+            OrDivider()
+            SocialSignInButtons(
+                onGoogleClick = {},
+                onGitHubClick = {},
+                modifier = Modifier.padding(top = Spacing.m)
+            )
+        }
     }
 }
