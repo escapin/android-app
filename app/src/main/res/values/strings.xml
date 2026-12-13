@@ -235,4 +235,15 @@
     <string name="add_sheet_import">Importer des photos</string>
     <string name="add_sheet_camera">Prendre une photo</string>
     <string name="add_sheet_note">Pin sans photo / note rapide</string>
+
+    <!-- Erreurs des pins -->
+    <string name="pin_error_network">Impossible de joindre le serveur. Vérifie ta connexion.</string>
+    <string name="pin_error_rate_limited">Trop de tentatives. Réessaie dans une minute.</string>
+    <string name="pin_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>
+    <string name="pin_error_session_expired">Ta session a expiré. Reconnecte-toi.</string>
+    <string name="pin_error_photo">Une des photos n’a pas pu être envoyée. Retire-la ou choisis-en une autre.</string>
+    <string name="pin_error_future_date">La date ne peut pas être dans le futur.</string>
+    <string name="pin_error_rejected">Certaines informations sont refusées. Vérifie le formulaire.</string>
+    <string name="pin_error_unknown">Une erreur est survenue. Réessaie.</string>
+    <string name="pin_error_unknown_friends">Ami introuvable : %1$s. Écris son pseudo exact.</string>
 </resources>

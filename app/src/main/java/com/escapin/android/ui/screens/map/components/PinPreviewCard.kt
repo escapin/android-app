@@ -1,5 +1,9 @@
 package com.escapin.android.ui.screens.map.components
 
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,11 +70,23 @@ fun PinPreviewCard(
             modifier = Modifier.padding(Spacing.s + Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s + Spacing.xs),
         ) {
+            // The colored square stays visible while loading or without photo
             Box(
                 modifier = Modifier
                     .size(ThumbnailSize)
                     .background(colors.primary, ThumbnailShape),
-            )
+            ) {
+                if (pin.thumbnailUrl != null) {
+                    AsyncImage(
+                        model = pin.thumbnailUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(ThumbnailShape),
+                    )
+                }
+            }
 
             Column(
                 modifier = Modifier.weight(1f),

@@ -1,5 +1,8 @@
 package com.escapin.android
 
+import com.escapin.android.ui.screens.pin.message
+import com.escapin.android.ui.screens.pin.PinViewModel
+import com.escapin.android.ui.screens.pin.PinEvent
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.escapin.android.data.pin.PinDraft
 import android.content.Intent
@@ -29,24 +32,46 @@ import com.escapin.android.ui.screens.pin.AddPinScreen
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
-// TEMPORAIRE : true = l'app s'ouvre directement sur la carte, sans connexion (pour tester les écrans).
-private const val SKIP_LOGIN_FOR_TESTING = true
-
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
+    private val pinViewModel: PinViewModel by viewModels { PinViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val tokenStore = (application as EscapinApp).tokenStore
         setContent {
             val scope = rememberCoroutineScope()
             val authState by authViewModel.state.collectAsStateWithLifecycle()
 
-            var signedIn by rememberSaveable { mutableStateOf(SKIP_LOGIN_FOR_TESTING) }
+            var signedIn by rememberSaveable { mutableStateOf(tokenStore.hasSession()) }
             var addPinAt by rememberSaveable { mutableStateOf<PinDraft?>(null) }
             val screens = rememberSaveableStateHolder()
 
-            BackHandler(enabled = addPinAt != null) { addPinAt = null }
+            val pinState by pinViewModel.state.collectAsStateWithLifecycle()
+
+            fun closeAddPin() {
+                if (pinState.saving) return
+                pinViewModel.clearSaveError()
+                addPinAt = null
+            }
+
+            BackHandler(enabled = addPinAt != null) { closeAddPin() }
+
+            LaunchedEffect(pinViewModel) {
+                pinViewModel.events.collect { event ->
+                    when (event) {
+                        PinEvent.Created -> addPinAt = null
+                        PinEvent.SessionExpired -> {
+                            toast(getString(R.string.pin_error_session_expired))
+                            pinViewModel.reset()
+                            addPinAt = null
+                            signedIn = false
+                        }
+                        is PinEvent.LoadFailed -> toast(event.error.message(this@MainActivity))
+                    }
+                }
+            }
 
             LaunchedEffect(authViewModel) {
                 authViewModel.events.collect { event ->
@@ -81,17 +106,23 @@ class MainActivity : ComponentActivity() {
                         signInError = authState.signInError,
                         onClearSignInError = authViewModel::clearSignInError,
                     )
+
                 } else {
                     val pin = addPinAt
                     if (pin == null) {
+                        // Recharges the pins every time you return to the map
+                        LaunchedEffect(Unit) { pinViewModel.load() }
                         screens.SaveableStateProvider("map") {
-                            MapScreen(onAddPin = { addPinAt = it })
+                            MapScreen(pins = pinState.pins, onAddPin = { addPinAt = it })
                         }
+
                     } else {
                         AddPinScreen(
                             draft = pin,
-                            onClose = { addPinAt = null },
-                            onSubmit = { addPinAt = null }, // TODO : appeler le back
+                            onClose = { closeAddPin() },
+                            onSubmit = pinViewModel::create,
+                            loading = pinState.saving,
+                            errorMessage = pinState.saveError?.message(this@MainActivity),
                         )
                     }
                 }
