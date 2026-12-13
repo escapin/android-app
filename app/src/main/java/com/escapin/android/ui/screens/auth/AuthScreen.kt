@@ -34,12 +34,12 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.R
-import com.escapin.android.ui.components.AppPillSwitch
 import com.escapin.android.ui.screens.auth.signIn.SignInForm
 import com.escapin.android.ui.screens.auth.signUp.SignUpForm
 import com.escapin.android.data.auth.SignUpError
 import com.escapin.android.data.auth.SignUpRequest
 import com.escapin.android.data.auth.UsernameStatus
+import com.escapin.android.ui.components.AppSegmentedControl
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
@@ -82,7 +82,7 @@ fun AuthScreen(
             visible = showAuthChoices,
             modifier = Modifier.fillMaxWidth(NarrowWidthFraction),
         ) {
-            AppPillSwitch(
+            AppSegmentedControl(
                 options = listOf(stringResource(R.string.auth_tab_sign_in), stringResource(R.string.auth_tab_sign_up)),
                 selectedIndex = mode.ordinal,
                 onSelect = { mode = AuthMode.entries[it] },
