@@ -169,4 +169,48 @@
 
     <string name="map_location_denied">Autorise la localisation pour te centrer sur la carte</string>
     <string name="map_location_unavailable">Position introuvable. Vérifie que la localisation du téléphone est activée.</string>
+
+
+    <string name="sign_up_title">Crée ton compte</string>
+    <string name="sign_up_subtitle">Épingle tes voyages et partage-les avec tes potes.</string>
+    <string name="sign_up_username_label">Identifiant</string>
+    <string name="sign_up_strength_weak">Faible</string>
+    <string name="sign_up_strength_fair">Moyen</string>
+    <string name="sign_up_strength_good">Bon</string>
+    <string name="sign_up_strength_strong">Fort</string>
+    <string name="sign_up_terms">J\'ai au moins 13 ans et j\'accepte les Conditions d\'utilisation et la Politique de confidentialité.</string>
+    <string name="sign_up_newsletter">Recevoir par email des idées de destinations, astuces et nouveautés de l\'application (facultatif).</string>
+    <string name="sign_up_next">Suivant</string>
+    <string name="sign_up_submit">Créer mon compte</string>
+
+    <string name="sign_up_username_title">Plus qu\'une étape !</string>
+    <string name="sign_up_username_subtitle">Choisis l\'identifiant qui te représentera sur Escapin.</string>
+    <string name="sign_up_first_name_label">Prénom (facultatif)</string>
+    <string name="sign_up_last_name_label">Nom (facultatif)</string>
+    <string name="sign_up_username_checking">Vérification de la disponibilité…</string>
+    <string name="sign_up_username_available">Identifiant disponible</string>
+    <string name="sign_up_username_taken">Cet identifiant est déjà pris</string>
+
+    <string name="sign_up_success">Bienvenue sur Escapin, @%1$s !</string>
+
+    <string name="sign_up_error_email_taken">Un compte existe déjà avec cet email.</string>
+    <string name="sign_up_error_email_invalid">Cet email n\'est pas valide.</string>
+    <string name="sign_up_error_password_too_short">8 caractères minimum.</string>
+    <string name="sign_up_error_password_invalid">Mot de passe invalide (8 à 128 caractères).</string>
+    <string name="sign_up_error_password_compromised">Ce mot de passe apparaît dans une fuite de données. Choisis-en un autre.</string>
+    <string name="sign_up_error_rate_limited">Trop de tentatives. Réessaie dans une minute.</string>
+    <string name="sign_up_error_network">Impossible de joindre le serveur. Vérifie ta connexion.</string>
+    <string name="sign_up_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>
+    <string name="sign_up_error_login_failed">Ton compte est créé ! Connecte-toi pour continuer.</string>
+    <string name="sign_up_error_unknown">Une erreur est survenue. Réessaie.</string>
+
+
+    <string name="sign_in_success">Content de te revoir !</string>
+
+    <string name="sign_in_error_invalid_credentials">Email ou mot de passe incorrect.</string>
+    <string name="sign_in_error_rate_limited">Trop de tentatives. Réessaie dans une minute.</string>
+    <string name="sign_in_error_network">Impossible de joindre le serveur. Vérifie ta connexion.</string>
+    <string name="sign_in_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>
+    <string name="sign_in_error_unknown">Une erreur est survenue. Réessaie.</string>
+    <string name="auth_github_failed">Connexion GitHub impossible. Réessaie.</string>
 </resources>

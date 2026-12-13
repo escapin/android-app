@@ -6,11 +6,11 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.escapin.android.data.auth.GitHubAuth
 import com.escapin.android.data.auth.GitHubSignInResult
 import com.escapin.android.data.auth.GoogleSignInResult
@@ -22,39 +22,41 @@ import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val scope = rememberCoroutineScope()
-            val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
             val authState by authViewModel.state.collectAsStateWithLifecycle()
 
             LaunchedEffect(authViewModel) {
                 authViewModel.events.collect { event ->
                     when (event) {
-                        // TODO : la suite de l'app
-                        is AuthEvent.SignedUp -> Toast.makeText(
-                            this@MainActivity,
-                            getString(R.string.sign_up_success, event.username),
-                            Toast.LENGTH_LONG,
-                        ).show()
+                        // TODO : naviguer vers l'écran d'accueil (la carte) quand la navigation existera.
+                        is AuthEvent.SignedUp -> toast(getString(R.string.sign_up_success, event.username))
+                        AuthEvent.SignedIn -> toast(getString(R.string.sign_in_success))
+                        AuthEvent.GithubFailed -> toast(getString(R.string.auth_github_failed))
                     }
                 }
             }
 
             AppTheme {
                 AuthScreen(
-                    onSignIn = { _, _ -> },
+                    onSignIn = authViewModel::onSignIn,
                     onForgotPassword = {},
                     onGoogleSignIn = { scope.launch { testGoogleSignIn() } },
-                    onGitHubSignIn = { GitHubAuth.startSignIn(this@MainActivity, getString(R.string.github_client_id)) },
+                    onGitHubSignIn = { GitHubAuth.startSignIn(this@MainActivity) },
                     onSignUp = authViewModel::onSignUp,
+                    signInLoading = authState.signInLoading,
                     signUpLoading = authState.signUpLoading,
                     usernameStatus = authState.usernameStatus,
                     onUsernameChange = authViewModel::onUsernameChange,
                     signUpError = authState.signUpError,
                     onClearSignUpError = authViewModel::clearSignUpError,
+                    signInError = authState.signInError,
+                    onClearSignInError = authViewModel::clearSignInError,
                 )
             }
         }
@@ -68,22 +70,25 @@ class MainActivity : ComponentActivity() {
         handleGitHubRedirect(intent)
     }
 
-    // TEMPORAIRE : affiche le résultat en Toast tant que le backend n'existe pas.
     private fun handleGitHubRedirect(intent: Intent?) {
-        val message = when (val result = GitHubAuth.handleRedirect(intent?.data) ?: return) {
-            is GitHubSignInResult.Success -> getString(R.string.auth_github_success)
-            is GitHubSignInResult.Error -> getString(R.string.auth_github_error, result.message)
+        val result = GitHubAuth.handleRedirect(intent?.data) ?: return
+        intent?.data = null // le code est à usage unique : ne jamais le rejouer (rotation, retour…)
+
+        when (result) {
+            is GitHubSignInResult.Code -> authViewModel.onGithubCode(result.code)
+            is GitHubSignInResult.Error -> authViewModel.onGithubFailed()
         }
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
-    // TEMPORAIRE : affiche le résultat en Toast tant que le backend n'existe pas.
+    // TEMPORAIRE : affiche le résultat en Toast tant que Google n'est pas branché au backend.
     private suspend fun testGoogleSignIn() {
         val message = when (val result = signInWithGoogle(this, getString(R.string.google_web_client_id))) {
             is GoogleSignInResult.Success -> getString(R.string.auth_google_success, result.email)
             is GoogleSignInResult.Error -> getString(R.string.auth_google_error, result.message)
             GoogleSignInResult.Cancelled -> return
         }
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        toast(message)
     }
+
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }
