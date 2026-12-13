@@ -27,6 +27,7 @@ import com.escapin.android.ui.screens.auth.AuthViewModel
 import com.escapin.android.ui.screens.map.MapScreen
 import com.escapin.android.ui.screens.pin.AddPinScreen
 import com.escapin.android.ui.screens.profil.ProfilRoute
+import com.escapin.android.ui.screens.souvenir.SouvenirRoute
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
@@ -37,6 +38,11 @@ private const val SKIP_LOGIN_FOR_TESTING = false
 // TEMPORAIRE (en attendant la navigation) : true = une fois connecté, l'app ouvre la page Profil
 // au lieu de la carte. Remettre false pour retrouver la carte.
 private const val SHOW_PROFIL_FOR_TESTING = true
+
+// TEMPORAIRE (en attendant la navigation et la liste des souvenirs) : true = une fois connecté,
+// l'app ouvre ton souvenir le plus récent (GET /me/pins). Passe devant SHOW_PROFIL_FOR_TESTING.
+// Remettre false pour retrouver le Profil ou la carte.
+private const val SHOW_SOUVENIR_FOR_TESTING = true
 
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
@@ -90,6 +96,18 @@ class MainActivity : ComponentActivity() {
                         signInError = authState.signInError,
                         onClearSignInError = authViewModel::clearSignInError,
                     )
+                    
+                } else if (SHOW_SOUVENIR_FOR_TESTING) {
+                    SouvenirRoute(
+                        souvenirId = null, // null = le plus récent
+                        onBack = { finish() },
+                        onSessionExpiree = {
+                            (application as EscapinApp).tokenStore.clear()
+                            toast(getString(R.string.profil_error_session_expired))
+                            signedIn = false
+                        },
+                    )
+                    
                 } else if (SHOW_PROFIL_FOR_TESTING) {
                     ProfilRoute(
                         onSessionExpiree = {
@@ -98,12 +116,14 @@ class MainActivity : ComponentActivity() {
                             signedIn = false
                         },
                     )
+                    
                 } else {
                     val pin = addPinAt
                     if (pin == null) {
                         screens.SaveableStateProvider("map") {
                             MapScreen(onAddPin = { addPinAt = it })
                         }
+                        
                     } else {
                         AddPinScreen(
                             draft = pin,
@@ -114,6 +134,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        
         // Pas au premier lancement : seulement si Android a recréé l'activité depuis le lien de retour.
         if (savedInstanceState == null) handleGitHubRedirect(intent)
     }

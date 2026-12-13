@@ -46,6 +46,12 @@
     <string name="souvenir_edit">Modifier</string>
     <string name="souvenir_share">Partager</string>
     <string name="souvenir_share_text">%1$s, à %2$s : un souvenir partagé avec Escapin</string>
+    <string name="souvenir_share_text_no_place">%1$s : un souvenir partagé avec Escapin</string>
+
+    <!-- Souvenir relié au back -->
+    <string name="souvenir_empty">Tes souvenirs apparaîtront ici.</string>
+    <string name="souvenir_error_not_found">Ce souvenir n\'existe plus.</string>
+    <string name="souvenir_load_error_retry">Réessayer</string>
 
     <!-- Souvenir (modification) -->
     <string name="souvenir_edit_title">Modifier le souvenir</string>

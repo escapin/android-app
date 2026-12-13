@@ -58,6 +58,9 @@ import java.util.Locale
  * Comme [com.escapin.android.ui.screens.auth.SignInScreen], l'écran ne fait qu'afficher [souvenir] :
  * chargement, favori, navigation et partage sont remontés via les callbacks.
  *
+ * [onToggleFavori] ou [onEdit] à `null` : le cœur ou le bouton « Modifier » n'est pas affiché
+ * (le back ne permet pas encore de modifier un souvenir, voir SouvenirRoute).
+ *
  * La barre du bas n'est pas dedans : elle est commune à plusieurs écrans et se place dans le
  * `Scaffold` qui entoure celui-ci (voir MainActivity).
  */
@@ -65,8 +68,8 @@ import java.util.Locale
 fun SouvenirDetailScreen(
     souvenir: Souvenir,
     onBack: () -> Unit,
-    onToggleFavori: () -> Unit,
-    onEdit: () -> Unit,
+    onToggleFavori: (() -> Unit)?,
+    onEdit: (() -> Unit)?,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
     onPhotoClick: (url: String) -> Unit = {},
@@ -126,14 +129,16 @@ fun SouvenirDetailScreen(
                 onClick = onBack,
                 tint = colors.ink,
             )
-            RoundIconButton(
-                icon = if (souvenir.favori) R.drawable.ic_heart_filled else R.drawable.ic_heart,
-                contentDescription = stringResource(
-                    if (souvenir.favori) R.string.souvenir_favorite_remove else R.string.souvenir_favorite_add,
-                ),
-                onClick = onToggleFavori,
-                tint = colors.primary,
-            )
+            if (onToggleFavori != null) {
+                RoundIconButton(
+                    icon = if (souvenir.favori) R.drawable.ic_heart_filled else R.drawable.ic_heart,
+                    contentDescription = stringResource(
+                        if (souvenir.favori) R.string.souvenir_favorite_remove else R.string.souvenir_favorite_add,
+                    ),
+                    onClick = onToggleFavori,
+                    tint = colors.primary,
+                )
+            }
         }
     }
 }
@@ -154,23 +159,26 @@ private fun SouvenirInfos(souvenir: Souvenir) {
             color = colors.ink,
         )
 
-        Spacer(Modifier.height(Spacing.xs))
+        // Le lieu est facultatif côté back : pas de ligne vide avec juste l'icône.
+        if (souvenir.lieu.isNotBlank()) {
+            Spacer(Modifier.height(Spacing.xs))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_map_pin),
-                contentDescription = null,
-                modifier = Modifier.size(Sizes.iconS),
-                tint = colors.primary,
-            )
-            Text(
-                text = souvenir.lieu,
-                style = typography.bodyMedium,
-                color = colors.textSecondary,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_map_pin),
+                    contentDescription = null,
+                    modifier = Modifier.size(Sizes.iconS),
+                    tint = colors.primary,
+                )
+                Text(
+                    text = souvenir.lieu,
+                    style = typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+            }
         }
 
         Spacer(Modifier.height(Spacing.s))
@@ -189,13 +197,16 @@ private fun SouvenirInfos(souvenir: Souvenir) {
             }
         }
 
-        Spacer(Modifier.height(Spacing.m))
+        // La description aussi est facultative.
+        if (souvenir.description.isNotBlank()) {
+            Spacer(Modifier.height(Spacing.m))
 
-        Text(
-            text = souvenir.description,
-            style = typography.bodyMedium,
-            color = colors.ink,
-        )
+            Text(
+                text = souvenir.description,
+                style = typography.bodyMedium,
+                color = colors.ink,
+            )
+        }
     }
 }
 
@@ -219,20 +230,22 @@ private fun SouvenirGalerie(photos: List<String>, onPhotoClick: (String) -> Unit
     }
 }
 
-/** Boutons « Modifier » et « Partager », de même largeur. */
+/** Boutons « Modifier » et « Partager », de même largeur. Sans [onEdit], « Partager » prend toute la largeur. */
 @Composable
-private fun SouvenirActions(onEdit: () -> Unit, onShare: () -> Unit) {
+private fun SouvenirActions(onEdit: (() -> Unit)?, onShare: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        AppButton(
-            text = stringResource(R.string.souvenir_edit),
-            onClick = onEdit,
-            variant = AppButtonVariant.Secondary,
-            leadingIcon = painterResource(R.drawable.ic_pencil),
-            modifier = Modifier.weight(1f),
-        )
+        if (onEdit != null) {
+            AppButton(
+                text = stringResource(R.string.souvenir_edit),
+                onClick = onEdit,
+                variant = AppButtonVariant.Secondary,
+                leadingIcon = painterResource(R.drawable.ic_pencil),
+                modifier = Modifier.weight(1f),
+            )
+        }
         AppButton(
             text = stringResource(R.string.souvenir_share),
             onClick = onShare,
@@ -289,7 +302,11 @@ internal fun formatDateSouvenir(isoDate: String): String {
 
 /** Ouvre la liste des applis de partage d'Android (Messages, WhatsApp…) avec le souvenir. */
 fun partagerSouvenir(context: Context, souvenir: Souvenir) {
-    val texte = context.getString(R.string.souvenir_share_text, souvenir.titre, souvenir.lieu)
+    val texte = if (souvenir.lieu.isNotBlank()) {
+        context.getString(R.string.souvenir_share_text, souvenir.titre, souvenir.lieu)
+    } else {
+        context.getString(R.string.souvenir_share_text_no_place, souvenir.titre)
+    }
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, texte)
@@ -309,6 +326,20 @@ private fun SouvenirDetailScreenPreview() {
             onBack = {},
             onToggleFavori = {},
             onEdit = {},
+            onShare = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Lecture seule, sans lieu ni description")
+@Composable
+private fun SouvenirDetailScreenLectureSeulePreview() {
+    AppTheme {
+        SouvenirDetailScreen(
+            souvenir = SouvenirExemple.copy(lieu = "", description = ""),
+            onBack = {},
+            onToggleFavori = null,
+            onEdit = null,
             onShare = {},
         )
     }
