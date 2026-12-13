@@ -128,7 +128,7 @@ private fun AppNavBarPreview() {
         AppNavBar(
             items = listOf(
                 AppNavItem("Carte", R.drawable.ic_nav_map),
-                AppNavItem("Souvenirs", R.drawable.ic_nav_memories),
+                AppNavItem("Souvenirs", R.drawable.ic_nav_souvenirs),
                 AppNavItem("Amis", R.drawable.ic_nav_friends),
                 AppNavItem("Profil", R.drawable.ic_nav_profile),
             ),

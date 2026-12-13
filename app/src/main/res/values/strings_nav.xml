@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Barre de navigation -->
-    <string name="nav_map">Carte</string>
-    <string name="nav_memories">Souvenirs</string>
-    <string name="nav_friends">Amis</string>
-    <string name="nav_profile">Profil</string>
-</resources>

@@ -551,7 +551,7 @@ fun MapScreen(
         AppNavBar(
             items = listOf(
                 AppNavItem(stringResource(R.string.nav_map), R.drawable.ic_nav_map),
-                AppNavItem(stringResource(R.string.nav_memories), R.drawable.ic_nav_memories),
+                AppNavItem(stringResource(R.string.nav_souvenirs), R.drawable.ic_nav_souvenirs),
                 AppNavItem(stringResource(R.string.nav_friends), R.drawable.ic_nav_friends),
                 AppNavItem(stringResource(R.string.nav_profile), R.drawable.ic_nav_profile),
             ),
