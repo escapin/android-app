@@ -96,7 +96,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as EscapinApp
-                AuthViewModel(app.container.authRepository)
+                AuthViewModel(app.authRepository)
             }
         }
     }
