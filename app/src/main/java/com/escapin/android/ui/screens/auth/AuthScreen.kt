@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.R
 import com.escapin.android.ui.screens.auth.signIn.SignInForm
 import com.escapin.android.ui.screens.auth.signUp.SignUpForm
+import com.escapin.android.data.auth.SignInError
 import com.escapin.android.data.auth.SignUpError
 import com.escapin.android.data.auth.SignUpRequest
 import com.escapin.android.data.auth.UsernameStatus
@@ -62,6 +63,8 @@ fun AuthScreen(
     onUsernameChange: (String) -> Unit = {},
     signUpError: SignUpError? = null,
     onClearSignUpError: () -> Unit = {},
+    signInError: SignInError? = null,
+    onClearSignInError: () -> Unit = {},
 ) {
     var mode by rememberSaveable { mutableStateOf(AuthMode.SignIn) }
 
@@ -107,6 +110,8 @@ fun AuthScreen(
                         onSignIn = onSignIn,
                         onForgotPassword = onForgotPassword,
                         loading = signInLoading,
+                        signInError = signInError,
+                        onClearError = onClearSignInError,
                     )
                     AuthMode.SignUp -> SignUpForm(
                         onSignUp = onSignUp,

@@ -44,3 +44,10 @@ data class PseudoAvailabilityDto(
     val pseudo: String,
     val available: Boolean,
 )
+
+/** POST /auth/github/exchange */
+@Serializable
+data class GithubExchangeBody(
+    val code: String,
+    val deviceName: String? = null,
+)

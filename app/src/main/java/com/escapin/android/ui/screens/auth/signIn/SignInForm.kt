@@ -1,5 +1,6 @@
 package com.escapin.android.ui.screens.auth.signIn
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.R
+import com.escapin.android.data.auth.SignInError
 import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.components.AppButtonSize
 import com.escapin.android.ui.components.AppTextField
@@ -37,10 +39,13 @@ fun SignInForm(
     onForgotPassword: () -> Unit,
     modifier: Modifier = Modifier,
     loading: Boolean = false,
+    signInError: SignInError? = null,
+    onClearError: () -> Unit = {},
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    val submit = { onSignIn(email.trim(), password) }
+    val canSubmit = email.isNotBlank() && password.isNotEmpty()
+    val submit = { if (canSubmit && !loading) onSignIn(email.trim(), password) }
 
     val colors = AppTheme.colors
     val typography = AppTheme.typography
@@ -71,17 +76,32 @@ fun SignInForm(
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 AppTextField(
                     value = email,
-                    onValueChange = { email = it },
+                    onValueChange = {
+                        email = it
+                        onClearError()
+                    },
                     label = stringResource(R.string.auth_email_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 )
                 AppTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        onClearError()
+                    },
                     label = stringResource(R.string.auth_password_label),
                     isPassword = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submit() }),
+                )
+            }
+
+            if (signInError != null) {
+                Text(
+                    text = stringResource(signInError.messageRes()),
+                    modifier = Modifier.padding(top = Spacing.s),
+                    style = typography.bodySmall,
+                    color = colors.error,
                 )
             }
 
@@ -103,11 +123,22 @@ fun SignInForm(
             onClick = submit,
             modifier = Modifier.fillMaxWidth(NarrowWidthFraction),
             size = AppButtonSize.L,
+            enabled = canSubmit,
             loading = loading,
         )
 
         Spacer(Modifier.height(Spacing.m))
     }
+}
+
+@StringRes
+private fun SignInError.messageRes(): Int = when (this) {
+    SignInError.InvalidCredentials -> R.string.sign_in_error_invalid_credentials
+    SignInError.RateLimited -> R.string.sign_in_error_rate_limited
+    SignInError.Network -> R.string.sign_in_error_network
+    SignInError.Server -> R.string.sign_in_error_server
+    SignInError.GithubFailed -> R.string.auth_github_failed
+    SignInError.Unknown -> R.string.sign_in_error_unknown
 }
 
 @Preview(showBackground = true, name = "Sign-in form")

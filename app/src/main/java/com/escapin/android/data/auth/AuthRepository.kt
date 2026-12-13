@@ -10,6 +10,11 @@ sealed interface SignUpOutcome {
     data class Failure(val error: SignUpError) : SignUpOutcome
 }
 
+sealed interface SignInOutcome {
+    data object Success : SignInOutcome
+    data class Failure(val error: SignInError) : SignInOutcome
+}
+
 class AuthRepository(
     private val api: AuthApi,
     private val tokenStore: TokenStore,
@@ -67,6 +72,27 @@ class AuthRepository(
         return SignUpOutcome.Success(user)
     }
 
+    /** POST /sessions */
+    suspend fun signIn(email: String, password: String): SignInOutcome =
+        finishLogin(api.login(LoginBody(email.trim().lowercase(), password, deviceName())))
+
+    /** POST /auth/github/exchange */
+    suspend fun signInWithGithubCode(code: String): SignInOutcome =
+        finishLogin(api.exchangeGithubCode(GithubExchangeBody(code, deviceName())))
+
+    private fun finishLogin(result: ApiResult<TokenDto>): SignInOutcome {
+        val tokens = when (result) {
+            is ApiResult.Failure -> return SignInOutcome.Failure(result.error.toSignInError())
+            is ApiResult.Success -> result.value
+        }
+        return try {
+            tokenStore.save(tokens)
+            SignInOutcome.Success
+        } catch (_: Exception) {
+            SignInOutcome.Failure(SignInError.Unknown)
+        }
+    }
+
     private fun deviceName(): String {
         return "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(100)
     }
@@ -88,5 +114,17 @@ private fun ApiError.toSignUpError(): SignUpError = when (this) {
             else -> SignUpError.Unknown
         }
         else -> SignUpError.Unknown
+    }
+}
+
+private fun ApiError.toSignInError(): SignInError = when (this) {
+    ApiError.Network -> SignInError.Network
+    ApiError.Unknown -> SignInError.Unknown
+    is ApiError.Http -> when {
+        status == 429 -> SignInError.RateLimited
+        status >= 500 -> SignInError.Server
+        code == "invalid_login_code" -> SignInError.GithubFailed
+        status == 401 -> SignInError.InvalidCredentials
+        else -> SignInError.Unknown
     }
 }
