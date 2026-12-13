@@ -1,8 +1,7 @@
 package com.escapin.android.ui.screens.pin
 
-import androidx.compose.ui.unit.dp
+import android.net.NetworkCapabilities
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -10,17 +9,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.escapin.android.R
 import com.escapin.android.ui.components.*
 import com.escapin.android.ui.theme.*
@@ -31,13 +24,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.camera.CameraUpdate
-import org.maplibre.compose.map.MaplibreMap
-import org.maplibre.compose.map.rememberMapState
-import org.maplibre.compose.style.BaseStyle
-import org.maplibre.spatialk.geojson.Position
-import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import android.net.ConnectivityManager
+import android.net.Network
 import kotlin.time.Duration.Companion.milliseconds
 
 data class PlaceSuggestion(val name: String, val detail: String, val latitude: Double, val longitude: Double)
@@ -54,8 +43,8 @@ private suspend fun suggestPlaces(query: String, lat: Double, lon: Double): List
                 "https://photon.komoot.io/api/?q=${Uri.encode(query)}&limit=5&lang=fr&lat=$lat&lon=$lon"
 
             val connection = URL(url).openConnection() as HttpURLConnection
-            connection.connectTimeout = 5_000
-            connection.readTimeout = 5_000
+            connection.connectTimeout = 2_000
+            connection.readTimeout = 3_000
             connection.setRequestProperty("User-Agent", "Escapin-Android")
 
             val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
@@ -80,6 +69,34 @@ private suspend fun suggestPlaces(query: String, lat: Double, lon: Double): List
     }
 }
 
+private var photonDown by mutableStateOf(false)
+
+internal fun resetPlaceSearch() {
+    photonDown = false
+}
+
+private fun NetworkCapabilities?.isOnline(): Boolean {
+    return this?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+}
+
+@Composable
+private fun rememberIsOnline(): Boolean {
+    val context = LocalContext.current
+    val manager = remember { context.getSystemService(ConnectivityManager::class.java) }
+    var online by remember { mutableStateOf(manager.getNetworkCapabilities(manager.activeNetwork).isOnline()) }
+
+    DisposableEffect(manager) {
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                online = capabilities.isOnline()
+            }
+            override fun onLost(network: Network) { online = false }
+        }
+        manager.registerDefaultNetworkCallback(callback)
+        onDispose { manager.unregisterNetworkCallback(callback) }
+    }
+    return online
+}
 
 /** Search bar with suggestions below it */
 @Composable
@@ -90,6 +107,9 @@ fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit
     var empty by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
 
+    val online = rememberIsOnline()
+    if (!online || photonDown) return
+
     LaunchedEffect(query) {
         empty = false
         if (query.trim().length < 3 || query == picked) {
@@ -97,10 +117,14 @@ fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit
             return@LaunchedEffect
         }
 
-        delay(400.milliseconds) // Pause in typing
+        delay(300.milliseconds) // Pause in typing
         val found = suggestPlaces(query.trim(), lat, lon)
-        results = found ?: emptyList()
-        empty = found?.isEmpty() == true
+        if (found == null) {
+            photonDown = true
+            return@LaunchedEffect
+        }
+        results = found
+        empty = found.isEmpty()
     }
 
     Column(modifier) {

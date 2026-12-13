@@ -131,6 +131,10 @@ fun AddPinScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        resetPlaceSearch()
+    }
+
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         photos = (photos + uris.map { it.toString() }).distinct().take(MAX_PIN_PHOTOS)
     }
