@@ -34,6 +34,9 @@ data class Profil(
 ) {
     /** « Tamara Andorine » : prénom puis nom, sans espace en trop si l'un des deux est vide. */
     val nomComplet: String get() = listOf(prenom, nom).filter { it.isNotBlank() }.joinToString(" ")
+
+    /** Au moins un chiffre à montrer (pins, pays ou amis) : sinon la carte des chiffres est cachée. */
+    val aDesChiffres: Boolean get() = nbPins > 0 || pays.isNotEmpty() || nbAmis > 0
 }
 
 /**

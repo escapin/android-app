@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
                         signInError = authState.signInError,
                         onClearSignInError = authViewModel::clearSignInError,
                     )
+                    
                 } else if (SHOW_SOUVENIR_FOR_TESTING) {
                     SouvenirRoute(
                         souvenirId = null, // null = le plus récent
@@ -106,6 +107,7 @@ class MainActivity : ComponentActivity() {
                             signedIn = false
                         },
                     )
+                    
                 } else if (SHOW_PROFIL_FOR_TESTING) {
                     ProfilRoute(
                         onSessionExpiree = {
@@ -114,12 +116,14 @@ class MainActivity : ComponentActivity() {
                             signedIn = false
                         },
                     )
+                    
                 } else {
                     val pin = addPinAt
                     if (pin == null) {
                         screens.SaveableStateProvider("map") {
                             MapScreen(onAddPin = { addPinAt = it })
                         }
+                        
                     } else {
                         AddPinScreen(
                             draft = pin,
@@ -130,6 +134,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        
         // Pas au premier lancement : seulement si Android a recréé l'activité depuis le lien de retour.
         if (savedInstanceState == null) handleGitHubRedirect(intent)
     }
