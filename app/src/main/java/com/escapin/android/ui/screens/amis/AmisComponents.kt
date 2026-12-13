@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.rememberAsyncImagePainter
 
 import com.escapin.android.R
 import com.escapin.android.data.model.Ami
@@ -45,7 +46,9 @@ import com.escapin.android.ui.theme.Spacing
 // Morceaux partagés par les onglets « Mes amis » et « Demandes ».
 
 /**
- * Carte d'une demande d'ami : avatar, nom, « @pseudo · 3 amis en commun » et deux boutons.
+ * Carte d'une demande d'ami : avatar, nom, « @pseudo · 3 amis en commun » (seulement « @pseudo »
+ * tant que le back ne donne pas les amis en commun) et deux boutons. Un clic sur le haut de la
+ * carte ([onClick]) ouvre le profil de la personne.
  *
  * Les textes des boutons changent selon l'onglet : « Refuser / Accepter » en haut de Mes amis
  * (maquette), « Supprimer / Ajouter » dans l'onglet Demandes.
@@ -58,8 +61,10 @@ internal fun DemandeCard(
     onRefuser: () -> Unit,
     onAccepter: () -> Unit,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
+    val amisEnCommun = demande.amisEnCommun
 
     Column(
         modifier = modifier
@@ -69,10 +74,11 @@ internal fun DemandeCard(
             .padding(Spacing.m),
     ) {
         Row(
+            modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppAvatar(name = demande.nom, seed = demande.id)
+            AvatarAmi(nom = demande.nom, seed = demande.id, url = demande.avatar)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = demande.nom,
@@ -82,7 +88,11 @@ internal fun DemandeCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(R.string.amis_mutual_friends, "@${demande.pseudo}", demande.amisEnCommun),
+                    text = if (amisEnCommun != null) {
+                        stringResource(R.string.amis_mutual_friends, "@${demande.pseudo}", amisEnCommun)
+                    } else {
+                        "@${demande.pseudo}"
+                    },
                     style = AppTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,
@@ -129,7 +139,11 @@ internal fun AmiRow(
     val colors = AppTheme.colors
     val activite = ami.activite
     val sousTitre = if (activite != null) {
-        stringResource(R.string.amis_activity, activite.texte, ancienneteTexte(anciennete(activite.quand, maintenant)))
+        stringResource(
+            R.string.amis_activity,
+            stringResource(R.string.amis_activity_pinned, activite.texte),
+            ancienneteTexte(anciennete(activite.quand, maintenant)),
+        )
     } else {
         "@${ami.pseudo}"
     }
@@ -142,7 +156,7 @@ internal fun AmiRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppAvatar(name = ami.nom, seed = ami.id)
+        AvatarAmi(nom = ami.nom, seed = ami.id, url = ami.avatar)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = ami.nom,
@@ -181,6 +195,14 @@ internal fun AmiRow(
             )
         }
     }
+}
+
+/** Avatar d'une ligne : la photo si [url] est fournie, sinon les initiales de [nom]. */
+@Composable
+internal fun AvatarAmi(nom: String, seed: String, url: String?, modifier: Modifier = Modifier) {
+    // Un if, et pas un `?.let { }`, pour que le Painter soit null quand il n'y a pas de photo.
+    val photo = if (url != null) rememberAsyncImagePainter(url) else null
+    AppAvatar(name = nom, seed = seed, image = photo, modifier = modifier)
 }
 
 /** Petit titre de section (« Récemment actifs », « Demandes reçues »). */

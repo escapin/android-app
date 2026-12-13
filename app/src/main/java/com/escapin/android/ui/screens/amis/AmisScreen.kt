@@ -37,6 +37,7 @@ import com.escapin.android.data.model.Ami
 import com.escapin.android.data.model.AmisExemple
 import com.escapin.android.data.model.DemandeAmi
 import com.escapin.android.data.model.DemandesExemple
+import com.escapin.android.data.model.UtilisateurTrouve
 import com.escapin.android.ui.components.AppSearchBar
 import com.escapin.android.ui.components.AppSegmentedControl
 import com.escapin.android.ui.theme.AppTheme
@@ -55,14 +56,22 @@ enum class AmisOnglet { MesAmis, Demandes }
  *   chacun avec une poubelle pour le retirer (après confirmation).
  * - **Demandes** : toutes les demandes reçues, avec Supprimer / Ajouter (voir DemandesTab.kt).
  *
+ * Dès qu'un pseudo est tapé, les résultats de la recherche ([etatRecherche]) remplacent les onglets.
+ *
  * Comme les pages Souvenir, l'écran ne fait qu'afficher [amis] et [demandes] : ajouter, accepter,
  * refuser et supprimer sont remontés via les callbacks. Seuls l'onglet choisi, le texte de la
- * recherche et la fenêtre de confirmation vivent ici.
+ * recherche et la fenêtre de confirmation vivent ici. Reliée au back via AmisRoute.
  *
  * La barre du bas n'est pas dedans : elle se place dans le `Scaffold` qui entoure l'écran.
  *
  * @param ongletInitial onglet ouvert à l'arrivée (ex. Demandes depuis une notification).
- * @param onAjouterAmi appelé avec le pseudo tapé, sans « @ » ni espaces.
+ * @param onAjouterAmi appelé avec le pseudo tapé, sans « @ » ni espaces (touche Envoyer ou « + »).
+ * @param onRechercheChange appelé à chaque frappe : lance la recherche, dont le résultat revient
+ *   par [etatRecherche].
+ * @param demandesEnvoyees ids des personnes à qui j'ai déjà envoyé une demande (bouton « Envoyée »).
+ * @param enCours ids pour lesquels une action est en cours (bouton en chargement).
+ * @param onEnvoyerDemande « Ajouter » sur un résultat de recherche.
+ * @param onUtilisateurClick clic sur un résultat de recherche ou une demande : ouvre son profil.
  * @param maintenant heure actuelle, pour « 2 h », « hier »… Paramètre pour pouvoir la figer.
  */
 @Composable
@@ -77,6 +86,12 @@ fun AmisScreen(
     ongletInitial: AmisOnglet = AmisOnglet.MesAmis,
     onAmiClick: (Ami) -> Unit = {},
     maintenant: Long = System.currentTimeMillis(),
+    etatRecherche: EtatRecherche = EtatRecherche.Inactive,
+    onRechercheChange: (String) -> Unit = {},
+    demandesEnvoyees: Set<String> = emptySet(),
+    enCours: Set<String> = emptySet(),
+    onEnvoyerDemande: (UtilisateurTrouve) -> Unit = {},
+    onUtilisateurClick: (pseudo: String) -> Unit = {},
 ) {
     // rememberSaveable : survit à la rotation de l'écran.
     var onglet by rememberSaveable { mutableStateOf(ongletInitial) }
@@ -89,6 +104,7 @@ fun AmisScreen(
         if (pseudo.isNotEmpty()) {
             onAjouterAmi(pseudo)
             recherche = ""
+            onRechercheChange("")
         }
     }
 
@@ -103,7 +119,10 @@ fun AmisScreen(
             Spacer(Modifier.height(Spacing.l))
             AppSearchBar(
                 value = recherche,
-                onValueChange = { recherche = it },
+                onValueChange = {
+                    recherche = it
+                    onRechercheChange(it)
+                },
                 placeholder = stringResource(R.string.amis_search_placeholder),
                 onSubmit = envoyerDemande,
                 imeAction = ImeAction.Send,
@@ -112,6 +131,22 @@ fun AmisScreen(
                 },
             )
         }
+        // Un pseudo est tapé : ses résultats remplacent les onglets.
+        if (etatRecherche != EtatRecherche.Inactive) {
+            item { Spacer(Modifier.height(Spacing.m)) }
+            rechercheItems(
+                etat = etatRecherche,
+                amis = amis,
+                demandes = demandes,
+                demandesEnvoyees = demandesEnvoyees,
+                enCours = enCours,
+                onAjouter = onEnvoyerDemande,
+                onAccepter = onAccepterDemande,
+                onClick = { onUtilisateurClick(it.pseudo) },
+            )
+            return@LazyColumn
+        }
+
         item {
             Spacer(Modifier.height(Spacing.m))
             AppSegmentedControl(
@@ -138,6 +173,7 @@ fun AmisScreen(
                 demandes = demandes,
                 onAjouter = onAccepterDemande,
                 onSupprimer = onRefuserDemande,
+                onClick = { onUtilisateurClick(it.pseudo) },
             )
         }
     }

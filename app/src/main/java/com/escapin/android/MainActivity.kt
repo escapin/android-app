@@ -27,6 +27,8 @@ import com.escapin.android.data.auth.signInWithGoogle
 import com.escapin.android.ui.screens.auth.AuthEvent
 import com.escapin.android.ui.screens.auth.AuthScreen
 import com.escapin.android.ui.screens.auth.AuthViewModel
+import com.escapin.android.ui.screens.amis.AmiProfilRoute
+import com.escapin.android.ui.screens.amis.AmisRoute
 import com.escapin.android.ui.screens.map.MapScreen
 import com.escapin.android.ui.screens.pin.AddPinScreen
 import com.escapin.android.ui.screens.profil.ProfilRoute
@@ -47,6 +49,11 @@ private const val SHOW_PROFIL_FOR_TESTING = true
 // Remettre false pour retrouver le Profil ou la carte.
 private const val SHOW_SOUVENIR_FOR_TESTING = true
 
+// TEMPORAIRE (en attendant la navigation) : true = une fois connecté, l'app ouvre la page Amis.
+// Un clic sur un ami ouvre son profil, le bouton retour revient à la liste.
+// Passe devant SHOW_SOUVENIR_FOR_TESTING et SHOW_PROFIL_FOR_TESTING. Remettre false pour les retrouver.
+private const val SHOW_AMIS_FOR_TESTING = true
+
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
     private val pinViewModel: PinViewModel by viewModels { PinViewModel.Factory }
@@ -64,7 +71,17 @@ class MainActivity : ComponentActivity() {
                 mutableStateOf(SKIP_LOGIN_FOR_TESTING || (application as EscapinApp).tokenStore.hasSession())
             }
             var addPinAt by rememberSaveable { mutableStateOf<PinDraft?>(null) }
+            // TEMPORAIRE (page Amis) : pseudo de l'ami dont le profil est ouvert, null = la liste.
+            var amiOuvert by rememberSaveable { mutableStateOf<String?>(null) }
             val screens = rememberSaveableStateHolder()
+
+            BackHandler(enabled = amiOuvert != null) { amiOuvert = null }
+            val deconnecter = {
+                (application as EscapinApp).tokenStore.clear()
+                toast(getString(R.string.profil_error_session_expired))
+                amiOuvert = null
+                signedIn = false
+            }
 
             val pinState by pinViewModel.state.collectAsStateWithLifecycle()
 
@@ -125,6 +142,16 @@ class MainActivity : ComponentActivity() {
                         onClearSignInError = authViewModel::clearSignInError,
                     )
 
+                } else if (SHOW_AMIS_FOR_TESTING) {
+                    val pseudo = amiOuvert
+                    if (pseudo == null) {
+                        // Garde le texte de la recherche quand on revient d'un profil.
+                        screens.SaveableStateProvider("amis") {
+                            AmisRoute(onOuvrirProfil = { amiOuvert = it }, onSessionExpiree = deconnecter)
+                        }
+                    } else {
+                        AmiProfilRoute(pseudo = pseudo, onBack = { amiOuvert = null }, onSessionExpiree = deconnecter)
+                    }
                 } else if (SHOW_SOUVENIR_FOR_TESTING) {
                     SouvenirRoute(
                         souvenirId = null, // null = le plus récent
