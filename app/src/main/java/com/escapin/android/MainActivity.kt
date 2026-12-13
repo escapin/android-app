@@ -1,15 +1,21 @@
 package com.escapin.android
 
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import com.escapin.android.data.pin.PinDraft
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.escapin.android.data.auth.GitHubAuth
 import com.escapin.android.data.auth.GitHubSignInResult
@@ -18,8 +24,13 @@ import com.escapin.android.data.auth.signInWithGoogle
 import com.escapin.android.ui.screens.auth.AuthEvent
 import com.escapin.android.ui.screens.auth.AuthScreen
 import com.escapin.android.ui.screens.auth.AuthViewModel
+import com.escapin.android.ui.screens.map.MapScreen
+import com.escapin.android.ui.screens.pin.AddPinScreen
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
+
+// TEMPORAIRE : true = l'app s'ouvre directement sur la carte, sans connexion (pour tester les écrans).
+private const val SKIP_LOGIN_FOR_TESTING = true
 
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
@@ -31,33 +42,59 @@ class MainActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
             val authState by authViewModel.state.collectAsStateWithLifecycle()
 
+            var signedIn by rememberSaveable { mutableStateOf(SKIP_LOGIN_FOR_TESTING) }
+            var addPinAt by rememberSaveable { mutableStateOf<PinDraft?>(null) }
+            val screens = rememberSaveableStateHolder()
+
+            BackHandler(enabled = addPinAt != null) { addPinAt = null }
+
             LaunchedEffect(authViewModel) {
                 authViewModel.events.collect { event ->
                     when (event) {
-                        // TODO : naviguer vers l'écran d'accueil (la carte) quand la navigation existera.
-                        is AuthEvent.SignedUp -> toast(getString(R.string.sign_up_success, event.username))
-                        AuthEvent.SignedIn -> toast(getString(R.string.sign_in_success))
+                        is AuthEvent.SignedUp -> {
+                            toast(getString(R.string.sign_up_success, event.username))
+                            signedIn = true
+                        }
+                        AuthEvent.SignedIn -> {
+                            toast(getString(R.string.sign_in_success))
+                            signedIn = true
+                        }
                         AuthEvent.GithubFailed -> toast(getString(R.string.auth_github_failed))
                     }
                 }
             }
 
             AppTheme {
-                AuthScreen(
-                    onSignIn = authViewModel::onSignIn,
-                    onForgotPassword = {},
-                    onGoogleSignIn = { scope.launch { testGoogleSignIn() } },
-                    onGitHubSignIn = { GitHubAuth.startSignIn(this@MainActivity) },
-                    onSignUp = authViewModel::onSignUp,
-                    signInLoading = authState.signInLoading,
-                    signUpLoading = authState.signUpLoading,
-                    usernameStatus = authState.usernameStatus,
-                    onUsernameChange = authViewModel::onUsernameChange,
-                    signUpError = authState.signUpError,
-                    onClearSignUpError = authViewModel::clearSignUpError,
-                    signInError = authState.signInError,
-                    onClearSignInError = authViewModel::clearSignInError,
-                )
+                if (!signedIn) {
+                    AuthScreen(
+                        onSignIn = authViewModel::onSignIn,
+                        onForgotPassword = {},
+                        onGoogleSignIn = { scope.launch { testGoogleSignIn() } },
+                        onGitHubSignIn = { GitHubAuth.startSignIn(this@MainActivity) },
+                        onSignUp = authViewModel::onSignUp,
+                        signInLoading = authState.signInLoading,
+                        signUpLoading = authState.signUpLoading,
+                        usernameStatus = authState.usernameStatus,
+                        onUsernameChange = authViewModel::onUsernameChange,
+                        signUpError = authState.signUpError,
+                        onClearSignUpError = authViewModel::clearSignUpError,
+                        signInError = authState.signInError,
+                        onClearSignInError = authViewModel::clearSignInError,
+                    )
+                } else {
+                    val pin = addPinAt
+                    if (pin == null) {
+                        screens.SaveableStateProvider("map") {
+                            MapScreen(onAddPin = { addPinAt = it })
+                        }
+                    } else {
+                        AddPinScreen(
+                            draft = pin,
+                            onClose = { addPinAt = null },
+                            onSubmit = { addPinAt = null }, // TODO : appeler le back
+                        )
+                    }
+                }
             }
         }
         // Pas au premier lancement : seulement si Android a recréé l'activité depuis le lien de retour.
