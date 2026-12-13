@@ -213,4 +213,23 @@
     <string name="sign_in_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>
     <string name="sign_in_error_unknown">Une erreur est survenue. Réessaie.</string>
     <string name="auth_github_failed">Connexion GitHub impossible. Réessaie.</string>
+
+
+    <!-- Nouveau pin -->
+    <string name="add_pin_title">Nouveau pin</string>
+    <string name="add_pin_close">Fermer</string>
+    <string name="add_pin_move">Déplacer</string>
+    <string name="add_pin_move_confirm">Valider</string>
+    <string name="add_pin_move_hint">Déplace la carte pour placer ton pin</string>
+    <string name="add_pin_place_label">Nom du lieu</string>
+    <string name="add_pin_memory_label">Ton souvenir</string>
+    <string name="add_pin_memory_placeholder">Raconte ce moment à tes amis…</string>
+    <string name="add_pin_photos">Photos</string>
+    <string name="add_pin_photo_add">Ajouter des photos</string>
+    <string name="add_pin_photo_remove">Retirer la photo</string>
+    <string name="add_pin_visibility">Visible par</string>
+    <string name="add_pin_visibility_friends">Amis</string>
+    <string name="add_pin_visibility_private">Moi seul</string>
+    <string name="add_pin_visibility_public">Public</string>
+    <string name="add_pin_submit">Ajouter le pin</string>
 </resources>

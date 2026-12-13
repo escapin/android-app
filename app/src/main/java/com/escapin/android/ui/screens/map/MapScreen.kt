@@ -120,7 +120,7 @@ private val Building3DColor = Color(0xFFEBD3BC) // Extruded building fill color
 fun MapScreen(
     modifier: Modifier = Modifier,
     pins: List<MapPin> = FakePins.all,
-    onAddPinClick: () -> Unit = {},
+    onAddPinClick: (latitude: Double, longitude: Double) -> Unit = { _, _ -> },
     onPinOpen: (MapPin) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -523,7 +523,10 @@ fun MapScreen(
                     AppFab(
                         icon = painterResource(R.drawable.ic_add),
                         contentDescription = stringResource(R.string.map_add_pin),
-                        onClick = onAddPinClick,
+                        onClick = {
+                            val center = mapState.cameraPosition.center
+                            onAddPinClick(center.latitude, center.longitude)
+                        },
                     )
                 }
                 AnimatedVisibility(
