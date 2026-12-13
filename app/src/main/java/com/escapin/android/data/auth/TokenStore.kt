@@ -14,11 +14,11 @@ import androidx.core.content.edit
 /**
  * Stocks encrypted access + refresh tokens on the phone
  */
-class TokenStore(context: Context) {
+class TokenStore(context: Context) : StockageTokens {
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun save(tokens: TokenDto) {
+    override fun save(tokens: TokenDto) {
         prefs.edit {
             putString(KEY_ACCESS, encrypt(tokens.accessToken))
                 .putString(KEY_REFRESH, encrypt(tokens.refreshToken))
@@ -26,16 +26,16 @@ class TokenStore(context: Context) {
         }
     }
 
-    fun accessToken(): String? = read(KEY_ACCESS)
+    override fun accessToken(): String? = read(KEY_ACCESS)
 
-    fun refreshToken(): String? = read(KEY_REFRESH)
+    override fun refreshToken(): String? = read(KEY_REFRESH)
 
-    fun isAccessTokenExpired(): Boolean =
+    override fun isAccessTokenExpired(): Boolean =
         System.currentTimeMillis() >= prefs.getLong(KEY_EXPIRES_AT, 0L) - 30_000
 
     fun hasSession(): Boolean = refreshToken() != null
 
-    fun clear() {
+    override fun clear() {
         prefs.edit { clear() }
     }
 

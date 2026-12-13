@@ -9,7 +9,9 @@ import com.escapin.android.R
  * la page « Modifier le profil ». Les chiffres, les pays et les voyages sont calculés par le back :
  * l'utilisateur ne les modifie pas.
  *
- * Correspondance avec le back : [prenom] = `name`, [nom] = `surname`, [ville] = `homecity`.
+ * Correspondance avec le back (`GET /users/me`) : [id] = `id`, [prenom] = `name`, [nom] = `surname`,
+ * [ville] = `homeCity`, [avatar] = `avatarMediaId`, [banniere] = `bannerMediaId` (des URL).
+ * Le back ne donne pas encore [nbPins], [pays] ni [voyages] : ils restent vides.
  *
  * @param pseudo sans le « @ » (ex. `Tamara.Andorine`) : l'écran l'ajoute à l'affichage.
  * @param avatar URL de la photo de profil, ou `null` : l'avatar affiche alors les initiales.
@@ -32,6 +34,9 @@ data class Profil(
 ) {
     /** « Tamara Andorine » : prénom puis nom, sans espace en trop si l'un des deux est vide. */
     val nomComplet: String get() = listOf(prenom, nom).filter { it.isNotBlank() }.joinToString(" ")
+
+    /** Au moins un chiffre à montrer (pins, pays ou amis) : sinon la carte des chiffres est cachée. */
+    val aDesChiffres: Boolean get() = nbPins > 0 || pays.isNotEmpty() || nbAmis > 0
 }
 
 /**

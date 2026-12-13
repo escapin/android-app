@@ -85,9 +85,14 @@ fun ProfilScreen(
                         color = colors.textSecondary,
                     )
                 }
+                // Toujours affichée, même à 0 : l'utilisateur voit où ses chiffres apparaîtront.
                 StatsCard(nbPins = profil.nbPins, nbPays = profil.pays.size, nbAmis = profil.nbAmis)
-                // Pas de rangée vide quand l'utilisateur n'a encore visité aucun pays.
-                if (profil.pays.isNotEmpty()) PaysChips(pays = profil.pays)
+                if (profil.pays.isNotEmpty()) {
+                    PaysChips(pays = profil.pays)
+                } else {
+                    // Pas encore de pays : un message à la place des chips.
+                    EmptyText(text = stringResource(R.string.profil_countries_empty))
+                }
                 Text(
                     text = stringResource(R.string.profil_trips),
                     style = typography.labelLarge,
