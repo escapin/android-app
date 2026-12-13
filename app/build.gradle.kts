@@ -51,6 +51,8 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.androidx.browser)
     implementation(libs.maplibre.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     runtimeOnly(libs.maplibre.compose.runtime.opengl)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
