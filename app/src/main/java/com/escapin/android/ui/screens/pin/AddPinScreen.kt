@@ -69,6 +69,7 @@ import java.util.Date
 import java.util.Locale
 
 private const val MaxTitleLength = 100
+private const val MaxDescriptionLength = 2000
 
 private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
@@ -134,7 +135,7 @@ fun AddPinScreen(
                 } else if (title == suggested && (lat != latitude || lon != longitude)) {
                     title = ""
                 }
-                
+
                 latitude = lat
                 longitude = lon
                 picking = false
@@ -225,7 +226,7 @@ fun AddPinScreen(
 
             AppTextField(
                 value = description,
-                onValueChange = { description = it },
+                onValueChange = { description = it.take(MaxDescriptionLength) },
                 label = stringResource(R.string.add_pin_memory_label),
                 placeholder = stringResource(R.string.add_pin_memory_placeholder),
                 singleLine = false,

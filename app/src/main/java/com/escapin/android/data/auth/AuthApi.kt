@@ -9,9 +9,8 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 
 /**
- * Calls API requests
+ * Calls API requests for auth
  */
-
 class AuthApi(private val client: HttpClient) {
     suspend fun isPseudoAvailable(pseudo: String): ApiResult<PseudoAvailabilityDto> {
         return apiCall {
@@ -34,6 +33,15 @@ class AuthApi(private val client: HttpClient) {
     suspend fun login(body: LoginBody): ApiResult<TokenDto> {
         return apiCall {
             client.post("sessions") {
+                setBody(body)
+            }
+        }
+    }
+
+    /** 200 + [TokenDto] */
+    suspend fun refresh(body: RefreshBody): ApiResult<TokenDto> {
+        return apiCall {
+            client.post("sessions/refresh") {
                 setBody(body)
             }
         }
