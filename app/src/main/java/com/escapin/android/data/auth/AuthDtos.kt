@@ -38,6 +38,12 @@ data class TokenDto(
     val expiresIn: Long,
 )
 
+/** POST /sessions/refresh */
+@Serializable
+data class RefreshBody(
+    val refreshToken: String,
+)
+
 /** Response GET /pseudo-availability */
 @Serializable
 data class PseudoAvailabilityDto(

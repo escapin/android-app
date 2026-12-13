@@ -17,4 +17,5 @@ data class MapPin(
     val timeAgo: String,
     val authorName: String,
     val liked: Boolean = false,
+    val thumbnailUrl: String? = null,
 )

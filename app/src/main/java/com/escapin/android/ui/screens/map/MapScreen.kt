@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -51,7 +52,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.escapin.android.R
-import com.escapin.android.data.map.FakePins
 import com.escapin.android.data.map.MapItem
 import com.escapin.android.data.map.MapPin
 import com.escapin.android.data.map.PinType
@@ -106,6 +106,7 @@ private const val DEFAULT_LONGITUDE = 10.0 // Default view longitude (Europe)
 private const val DEFAULT_ZOOM = 3.5 // Default view zoom level
 private const val START_ZOOM = 14.0 // Zoom when starting on the user location
 private const val START_LOCATION_WAIT_MS = 3_000L // Max wait for the user location at startup
+private const val START_PINS_WAIT_MS = 5_000L // Max wait for the pins at startup
 private const val START_MAX_SPAN_DEG = 10.0 // Max spread of own pins to frame them at startup
 private const val PITCH_3D = 55.0 // Camera tilt angle in 3D mode
 private const val ZOOM_3D_MIN = 16.0 // Minimum zoom when enabling 3D mode
@@ -122,7 +123,7 @@ private val Building3DColor = Color(0xFFEBD3BC) // Extruded building fill color
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
-    pins: List<MapPin> = FakePins.all,
+    pins: List<MapPin> = emptyList(),
     onAddPin: (PinDraft) -> Unit = {},
     onPinOpen: (MapPin) -> Unit = {},
 ) {
@@ -318,6 +319,8 @@ fun MapScreen(
         }
     }
 
+    val currentPins by rememberUpdatedState(pins) // Pins arrive after the first frame
+
     // Start on the user location if already accessible, otherwise on own pins (no permission prompt)
     LaunchedEffect(Unit) {
         if (restored != null) return@LaunchedEffect
@@ -336,8 +339,10 @@ fun MapScreen(
             mapState.animateCamera(CameraUpdate(center = position, zoom = START_ZOOM))
             return@LaunchedEffect
         }
-        val mine = pins.filter { it.type == PinType.Mine }
-        if (mine.isEmpty()) return@LaunchedEffect
+        val mine = withTimeoutOrNull(START_PINS_WAIT_MS.milliseconds) {
+            snapshotFlow { currentPins.filter { it.type == PinType.Mine } }.first { it.isNotEmpty() }
+        } ?: return@LaunchedEffect
+        if (mapState.cameraPosition.center != startCenter) return@LaunchedEffect
         val lonSpan = mine.maxOf { it.longitude } - mine.minOf { it.longitude }
         val latSpan = mine.maxOf { it.latitude } - mine.minOf { it.latitude }
         if (lonSpan < START_MAX_SPAN_DEG && latSpan < START_MAX_SPAN_DEG) frameOnPins(mine)
