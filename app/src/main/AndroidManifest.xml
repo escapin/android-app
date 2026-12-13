@@ -7,7 +7,10 @@
     <!-- Coil télécharge les photos des souvenirs depuis le serveur. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
+        android:name=".EscapinApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

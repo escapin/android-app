@@ -57,6 +57,7 @@ object Sizes {
     val chip = 28.dp
     val chipDot = 8.dp          // point de couleur des chips Filter (Mes Pins / Amis / Custom)
     val segmentedControl = 48.dp // toggle Connexion / Inscription
+    val strengthBar = 4.dp
 
     // icônes
     val iconS = 16.dp
@@ -74,7 +75,7 @@ object Sizes {
 
     // images
     val thumbnail = 56.dp
-    val authHeader = 240.dp     // fond de carte en haut des écrans de connexion / inscription
+    val authHeader = 200.dp     // fond de carte en haut des écrans de connexion / inscription
     val logo = 80.dp            // hauteur du logo Escapin
     val navBar = 64.dp
     val souvenirCover = 300.dp  // photo en haut de la page détail d'un souvenir
