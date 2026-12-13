@@ -46,6 +46,12 @@
     <string name="souvenir_edit">Modifier</string>
     <string name="souvenir_share">Partager</string>
     <string name="souvenir_share_text">%1$s, à %2$s : un souvenir partagé avec Escapin</string>
+    <string name="souvenir_share_text_no_place">%1$s : un souvenir partagé avec Escapin</string>
+
+    <!-- Souvenir relié au back -->
+    <string name="souvenir_empty">Tes souvenirs apparaîtront ici.</string>
+    <string name="souvenir_error_not_found">Ce souvenir n\'existe plus.</string>
+    <string name="souvenir_load_error_retry">Réessayer</string>
 
     <!-- Souvenir (modification) -->
     <string name="souvenir_edit_title">Modifier le souvenir</string>
@@ -99,6 +105,7 @@
     <string name="profil_edit">Modifier le profil</string>
     <string name="profil_more_countries">+%1$d</string>
     <string name="profil_trips">Mes voyages</string>
+    <string name="profil_countries_empty">Les pays que tu visites apparaîtront ici.</string>
     <string name="profil_trips_empty">Pas encore de voyage. Épingle ton premier lieu sur la carte !</string>
     <plurals name="profil_stat_pins">
         <item quantity="one">pin</item>
@@ -128,10 +135,20 @@
     <string name="profil_field_email">Email</string>
     <string name="profil_field_city">Ville</string>
     <string name="profil_field_city_placeholder">Bruxelles</string>
-    <string name="profil_pseudo_invalid">3 à 30 caractères : lettres, chiffres, point, tiret ou tiret bas</string>
+    <string name="profil_pseudo_invalid">3 à 30 caractères : minuscules sans accent, chiffres, point ou tiret bas</string>
     <string name="profil_email_invalid">Adresse email invalide</string>
     <string name="profil_cancel">Annuler</string>
     <string name="profil_save">Enregistrer</string>
+    <string name="profil_load_error_retry">Réessayer</string>
+    <string name="profil_error_network">Pas de connexion. Vérifie ton réseau et réessaie.</string>
+    <string name="profil_error_server">Le serveur a un souci. Réessaie dans un moment.</string>
+    <string name="profil_error_rate_limited">Trop d\'essais d\'affilée. Attends une minute et réessaie.</string>
+    <string name="profil_error_session_expired">Ta session a expiré. Reconnecte-toi.</string>
+    <string name="profil_error_pseudo_taken">Ce pseudo est déjà pris.</string>
+    <string name="profil_error_email_maybe_taken">Impossible d\'enregistrer. Cet email est peut-être déjà utilisé par un autre compte.</string>
+    <string name="profil_error_image_unreadable">Cette image ne peut pas être utilisée. Choisis une photo JPEG ou PNG.</string>
+    <string name="profil_error_image_too_large">Cette image est trop grande. Choisis-en une plus petite.</string>
+    <string name="profil_error_unknown">Une erreur est survenue. Réessaie.</string>
 
     <!-- Carte : barre de recherche -->
     <string name="map_search_placeholder">Rechercher un lieu</string>

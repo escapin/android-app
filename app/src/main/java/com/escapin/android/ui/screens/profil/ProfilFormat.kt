@@ -41,11 +41,12 @@ internal fun ligneIdentite(pseudo: String, ville: String): String =
     if (ville.isBlank()) "@$pseudo" else "@$pseudo, ${ville.trim()}"
 
 /**
- * Pseudo accepté : 3 à 30 caractères, lettres (accents compris), chiffres, point, tiret, tiret bas.
- * Pas d'espace, pour que « @pseudo » reste un seul mot. À aligner sur les règles du back.
+ * Pseudo accepté : mêmes règles que le back (`RegisterValidator`) : 3 à 30 caractères, lettres
+ * minuscules sans accent, chiffres, point et tiret bas. Pas d'espace, pour que « @pseudo » reste
+ * un seul mot.
  */
 internal fun pseudoValide(pseudo: String): Boolean =
-    Regex("^[\\p{L}0-9._-]{3,30}$").matches(pseudo)
+    Regex("^[a-z0-9_.]{3,30}$").matches(pseudo)
 
 /**
  * Email accepté : un « @ », quelque chose avant, et un domaine avec un point après. Volontairement
