@@ -283,7 +283,7 @@ fun SouvenirEditScreen(
  * d'ouvrir le clavier.
  */
 @Composable
-private fun DateField(isoDate: String, onClick: () -> Unit) {
+internal fun DateField(isoDate: String, onClick: () -> Unit) {
     Box {
         AppTextField(
             value = formatDateSouvenir(isoDate),
@@ -313,7 +313,7 @@ private fun DateField(isoDate: String, onClick: () -> Unit) {
 /** Calendrier Material 3 dans une boîte de dialogue. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SouvenirDatePicker(
+internal fun SouvenirDatePicker(
     isoDate: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,

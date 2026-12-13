@@ -1,5 +1,14 @@
 package com.escapin.android.ui.screens.pin
 
+import com.escapin.android.ui.screens.souvenir.DateField
+import com.escapin.android.ui.screens.souvenir.SouvenirDatePicker
+import com.escapin.android.ui.screens.souvenir.parseAvecQui
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import androidx.compose.runtime.LaunchedEffect
+import com.escapin.android.data.pin.PinDraft
+import org.maplibre.compose.camera.CameraUpdate
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -7,7 +16,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +49,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -63,6 +70,8 @@ import com.escapin.android.ui.components.AppButtonVariant
 import com.escapin.android.ui.components.AppChip
 import com.escapin.android.ui.components.AppChipVariant
 import com.escapin.android.ui.components.AppTextField
+import com.escapin.android.ui.screens.pin.components.MapCredit
+import com.escapin.android.ui.screens.pin.components.PinPickerDialog
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.BorderWidth
 import com.escapin.android.ui.theme.Radius
@@ -72,11 +81,10 @@ import com.escapin.android.ui.theme.Spacing
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
-import org.maplibre.compose.overlay.ExpandingAttributionButton
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
 
-private const val MAP_STYLE_ASSET = "map_style.json" // même style que MapScreen
+private const val MAP_STYLE_ASSET = "map_style.json" // Same style as MapScreen
 private const val PREVIEW_ZOOM = 14.0
 private const val MaxTitleLength = 100
 private val PreviewHeight = 150.dp
@@ -84,11 +92,12 @@ private val PreviewShape = RoundedCornerShape(Radius.l)
 private val PinWidth = 28.dp
 private val PinHeight = 38.dp
 
+private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
 /** Add pin screen */
 @Composable
 fun AddPinScreen(
-    initialLatitude: Double,
-    initialLongitude: Double,
+    draft: PinDraft,
     onClose: () -> Unit,
     onSubmit: (NewPin) -> Unit,
     modifier: Modifier = Modifier,
@@ -101,10 +110,26 @@ fun AddPinScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var visibility by rememberSaveable { mutableStateOf(PinVisibility.Friends) }
-    var photos by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
-    var latitude by rememberSaveable { mutableDoubleStateOf(initialLatitude) }
-    var longitude by rememberSaveable { mutableDoubleStateOf(initialLongitude) }
-    var moving by rememberSaveable { mutableStateOf(false) }
+    var photos by rememberSaveable { mutableStateOf(draft.photoUris) }
+    var latitude by rememberSaveable { mutableDoubleStateOf(draft.latitude) }
+    var longitude by rememberSaveable { mutableDoubleStateOf(draft.longitude) }
+    var picking by rememberSaveable { mutableStateOf(!draft.located) }
+    var date by rememberSaveable { mutableStateOf(draft.date ?: today()) }
+    var withWho by rememberSaveable { mutableStateOf("") }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var suggested by rememberSaveable { mutableStateOf("") }
+    var autoTitle by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+
+    // Pre-fills the name until the user changes it
+    LaunchedEffect(latitude, longitude, picking) {
+        if (picking || (title.isNotEmpty() && title != autoTitle)) return@LaunchedEffect
+        val name = placeName(context, latitude, longitude)?.take(MaxTitleLength) ?: ""
+        if (title.isEmpty() || title == autoTitle) {
+            title = name
+            autoTitle = name
+        }
+    }
 
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         photos = (photos + uris.map { it.toString() }).distinct().take(MAX_PIN_PHOTOS)
@@ -112,6 +137,35 @@ fun AddPinScreen(
     val imagesOnly = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
 
     val canSubmit = title.isNotBlank()
+
+    if (picking) {
+        PinPickerDialog(
+            latitude = latitude,
+            longitude = longitude,
+            onDismiss = { picking = false },
+            onConfirm = { lat, lon, place ->
+                if (place != null) {
+                    title = place.name.take(MaxTitleLength)
+                    suggested = title
+                    autoTitle = ""
+
+                } else if (title == suggested && (lat != latitude || lon != longitude)) {
+                    title = ""
+                }
+                latitude = lat
+                longitude = lon
+                picking = false
+            },
+        )
+    }
+
+    if (showDatePicker) {
+        SouvenirDatePicker(
+            isoDate = date,
+            onConfirm = { date = it; showDatePicker = false },
+            onDismiss = { showDatePicker = false },
+        )
+    }
 
     Column(
         modifier = modifier
@@ -156,17 +210,15 @@ fun AddPinScreen(
                 .padding(horizontal = Spacing.screen),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            PinLocationPreview(
-                latitude = latitude,
-                longitude = longitude,
-                moving = moving,
-                onStartMoving = { moving = true },
-                onConfirm = { lat, lon ->
-                    latitude = lat
-                    longitude = lon
-                    moving = false
-                },
-            )
+            PlaceSearchField(latitude, longitude, onPick = { place ->
+                latitude = place.latitude
+                longitude = place.longitude
+                title = place.name.take(MaxTitleLength)
+                suggested = title
+                autoTitle = ""
+            })
+
+            PinLocationPreview(latitude = latitude, longitude = longitude, onMove = { picking = true })
 
             AppTextField(
                 value = title,
@@ -176,6 +228,16 @@ fun AddPinScreen(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next,
                 ),
+            )
+
+            DateField(isoDate = date, onClick = { showDatePicker = true })
+
+            AppTextField(
+                value = withWho,
+                onValueChange = { withWho = it },
+                label = stringResource(R.string.souvenir_field_with),
+                placeholder = stringResource(R.string.souvenir_field_with_placeholder),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
             )
 
             AppTextField(
@@ -238,6 +300,8 @@ fun AddPinScreen(
                                     longitude = longitude,
                                     visibility = visibility,
                                     photoUris = photos,
+                                    date = date,
+                                    withWho = parseAvecQui(withWho),
                                 ),
                             )
                         },
@@ -282,9 +346,7 @@ private fun VisibilityOption(
 private fun PinLocationPreview(
     latitude: Double,
     longitude: Double,
-    moving: Boolean,
-    onStartMoving: () -> Unit,
-    onConfirm: (latitude: Double, longitude: Double) -> Unit,
+    onMove: () -> Unit,
 ) {
     val colors = AppTheme.colors
     if (LocalInspectionMode.current) {
@@ -309,6 +371,11 @@ private fun PinLocationPreview(
         ),
     ) {}
 
+    // The following is a research position
+    LaunchedEffect(latitude, longitude) {
+        mapState.animateCamera(CameraUpdate(center = Position(longitude = longitude, latitude = latitude)))
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -319,21 +386,11 @@ private fun PinLocationPreview(
         MaplibreMap(
             modifier = Modifier.fillMaxSize(),
             state = mapState,
-            overlay = {
-                ExpandingAttributionButton(
-                    modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-                    contentAlignment = Alignment.BottomStart,
-                )
-            },
+            overlay = {},
         )
 
-        if (!moving) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) { detectTapGestures { } },
-            )
-        }
+        Box(Modifier.fillMaxSize().clickable(onClick = onMove))
+        MapCredit(Modifier.align(Alignment.BottomStart))
 
         Image(
             painter = painterResource(R.drawable.ic_pin_mine),
@@ -344,34 +401,11 @@ private fun PinLocationPreview(
                 .size(PinWidth, PinHeight),
         )
 
-        if (moving) {
-            Surface(
-                modifier = Modifier.align(Alignment.TopCenter).padding(Spacing.s),
-                shape = Shapes.pill,
-                color = colors.surface,
-            ) {
-                Text(
-                    text = stringResource(R.string.add_pin_move_hint),
-                    modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
-                    style = AppTheme.typography.labelSmall,
-                    color = colors.ink,
-                )
-            }
-        }
-
         AppButton(
-            text = stringResource(if (moving) R.string.add_pin_move_confirm else R.string.add_pin_move),
-            onClick = {
-                if (moving) {
-                    val center = mapState.cameraPosition.center
-                    onConfirm(center.latitude, center.longitude)
-                } else {
-                    onStartMoving()
-                }
-            },
+            text = stringResource(R.string.add_pin_move),
+            onClick = onMove,
             modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.m),
-            variant = if (moving) AppButtonVariant.Primary else AppButtonVariant.White,
-            size = AppButtonSize.M,
+            variant = AppButtonVariant.White,
         )
     }
 }
@@ -416,6 +450,7 @@ private fun PhotosRow(
                 }
             }
         }
+
         if (canAddMore) {
             item {
                 Box(
@@ -443,8 +478,7 @@ private fun PhotosRow(
 private fun AddPinScreenPreview() {
     AppTheme {
         AddPinScreen(
-            initialLatitude = 43.3183,
-            initialLongitude = -1.9812,
+            draft = PinDraft(43.3183, -1.9812, located = true),
             onClose = {},
             onSubmit = {},
         )

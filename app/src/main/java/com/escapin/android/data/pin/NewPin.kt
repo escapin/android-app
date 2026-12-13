@@ -11,4 +11,14 @@ data class NewPin(
     val longitude: Double,
     val visibility: PinVisibility,
     val photoUris: List<String>,
+    val date: String, // yyyy-MM-dd
+    val withWho: List<String> = emptyList(),
 )
+
+data class PinDraft(
+    val latitude: Double,
+    val longitude: Double,
+    val photoUris: List<String> = emptyList(),
+    val located: Boolean = false,
+    val date: String? = null, // Date the photo was taken
+) : java.io.Serializable

@@ -1,5 +1,8 @@
 package com.escapin.android.ui.screens.map
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.escapin.android.data.pin.PinDraft
+import com.escapin.android.ui.screens.pin.AddPinSheet
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -120,7 +123,7 @@ private val Building3DColor = Color(0xFFEBD3BC) // Extruded building fill color
 fun MapScreen(
     modifier: Modifier = Modifier,
     pins: List<MapPin> = FakePins.all,
-    onAddPinClick: (latitude: Double, longitude: Double) -> Unit = { _, _ -> },
+    onAddPin: (PinDraft) -> Unit = {},
     onPinOpen: (MapPin) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -128,12 +131,15 @@ fun MapScreen(
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
 
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var savedCamera by rememberSaveable { mutableStateOf<DoubleArray?>(null) }
+    val restored = remember { savedCamera }
     var query by remember { mutableStateOf("") }
-    var activeFilters by remember { mutableStateOf(PinType.entries.toSet()) }
-    var selectedPinId by remember { mutableStateOf<String?>(null) }
-    var likedIds by remember(pins) { mutableStateOf(pins.filter { it.liked }.map { it.id }.toSet()) }
+    var activeFilters by rememberSaveable { mutableStateOf(PinType.entries.toSet()) }
+    var selectedPinId by rememberSaveable { mutableStateOf<String?>(null) }
+    var likedIds by rememberSaveable(pins) { mutableStateOf(pins.filter { it.liked }.map { it.id }.toSet()) }
     var cardHeight by remember { mutableStateOf(0.dp) }
-    var is3d by remember { mutableStateOf(false) }
+    var is3d by rememberSaveable { mutableStateOf(false) }
     var pendingLocate by remember { mutableStateOf(false) }
 
     val styleJson = remember {
@@ -143,8 +149,13 @@ fun MapScreen(
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Json(styleJson),
         initialCameraPosition = CameraPosition(
-            center = Position(longitude = DEFAULT_LONGITUDE, latitude = DEFAULT_LATITUDE),
-            zoom = DEFAULT_ZOOM,
+            center = Position(
+                longitude = restored?.get(0) ?: DEFAULT_LONGITUDE,
+                latitude = restored?.get(1) ?: DEFAULT_LATITUDE,
+            ),
+            zoom = restored?.get(2) ?: DEFAULT_ZOOM,
+            bearing = restored?.get(3) ?: 0.0,
+            pitch = restored?.get(4) ?: 0.0,
         ),
     ) {
         // Extruded buildings sit below labels and stay hidden until 3D mode is enabled
@@ -173,6 +184,12 @@ fun MapScreen(
             }
         },
     )
+
+    LaunchedEffect(mapState) {
+        snapshotFlow { mapState.cameraPosition }.collect {
+            savedCamera = doubleArrayOf(it.center.longitude, it.center.latitude, it.zoom, it.bearing, it.pitch)
+        }
+    }
 
     val isSearching = query.isNotBlank()
     val searchResults = if (isSearching) pins.filter { it.matches(query) } else emptyList()
@@ -303,6 +320,7 @@ fun MapScreen(
 
     // Start on the user location if already accessible, otherwise on own pins (no permission prompt)
     LaunchedEffect(Unit) {
+        if (restored != null) return@LaunchedEffect
         val startCenter = mapState.cameraPosition.center
         val position = if (userLocation.hasPermission) {
             withTimeoutOrNull(START_LOCATION_WAIT_MS.milliseconds) {
@@ -351,6 +369,19 @@ fun MapScreen(
                 }
             }
         }
+    }
+
+    if (showAddSheet) {
+        val center = mapState.cameraPosition.center
+        AddPinSheet(
+            here = center.latitude to center.longitude,
+            me = userLocation.position?.let { it.latitude to it.longitude },
+            onDismiss = { showAddSheet = false },
+            onDraft = {
+                showAddSheet = false
+                onAddPin(it)
+            },
+        )
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -523,10 +554,7 @@ fun MapScreen(
                     AppFab(
                         icon = painterResource(R.drawable.ic_add),
                         contentDescription = stringResource(R.string.map_add_pin),
-                        onClick = {
-                            val center = mapState.cameraPosition.center
-                            onAddPinClick(center.latitude, center.longitude)
-                        },
+                        onClick = { showAddSheet = true },
                     )
                 }
                 AnimatedVisibility(
