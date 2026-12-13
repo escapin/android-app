@@ -134,6 +134,7 @@ fun AddPinScreen(
                 } else if (title == suggested && (lat != latitude || lon != longitude)) {
                     title = ""
                 }
+                
                 latitude = lat
                 longitude = lon
                 picking = false
