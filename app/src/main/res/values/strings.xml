@@ -132,4 +132,41 @@
     <string name="profil_email_invalid">Adresse email invalide</string>
     <string name="profil_cancel">Annuler</string>
     <string name="profil_save">Enregistrer</string>
+
+    <!-- Carte : barre de recherche -->
+    <string name="map_search_placeholder">Rechercher un lieu</string>
+    <string name="map_search_clear">Effacer la recherche</string>
+    <string name="map_search_empty">Aucun résultat</string>
+
+    <!-- Carte : filtres -->
+    <string name="map_filter_mine">Mes Pins</string>
+    <string name="map_filter_friends">Amis</string>
+    <string name="map_filter_custom">Custom</string>
+
+    <!-- Carte : boutons de contrôle -->
+    <string name="map_control_north">Remettre le nord en haut</string>
+    <string name="map_control_3d_on">Passer en 3D</string>
+    <string name="map_control_3d_off">Repasser en 2D</string>
+    <string name="map_control_fit">Voir tous les pins</string>
+    <string name="map_control_locate">Centrer sur ma position</string>
+    <string name="map_add_pin">Ajouter un pin</string>
+
+    <!-- Carte : groupes de pins -->
+    <plurals name="map_cluster_pins">
+        <item quantity="one">%1$d pin, appuie pour zoomer</item>
+        <item quantity="other">%1$d pins, appuie pour zoomer</item>
+    </plurals>
+    <string name="map_cluster_count_max">%1$d+</string>
+
+    <!-- Carte : fiche d'un pin -->
+    <plurals name="map_pin_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="map_pin_meta">%1$s, %2$s</string>
+    <string name="map_pin_like">Ajouter aux favoris</string>
+    <string name="map_pin_unlike">Retirer des favoris</string>
+
+    <string name="map_location_denied">Autorise la localisation pour te centrer sur la carte</string>
+    <string name="map_location_unavailable">Position introuvable. Vérifie que la localisation du téléphone est activée.</string>
 </resources>
