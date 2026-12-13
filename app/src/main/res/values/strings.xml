@@ -232,8 +232,6 @@
     <string name="add_pin_visibility_private">Moi seul</string>
     <string name="add_pin_visibility_public">Public</string>
     <string name="add_pin_submit">Enregistrer</string>
-    <string name="add_pin_trip_label">Voyage (facultatif)</string>
-    <string name="add_pin_trip_placeholder">Été 2026 - Sud</string>
     <string name="add_sheet_import">Importer des photos</string>
     <string name="add_sheet_camera">Prendre une photo</string>
     <string name="add_sheet_note">Pin sans photo / note rapide</string>
