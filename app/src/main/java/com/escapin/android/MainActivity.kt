@@ -29,8 +29,23 @@ import com.escapin.android.ui.screens.auth.AuthScreen
 import com.escapin.android.ui.screens.auth.AuthViewModel
 import com.escapin.android.ui.screens.map.MapScreen
 import com.escapin.android.ui.screens.pin.AddPinScreen
+import com.escapin.android.ui.screens.profil.ProfilRoute
+import com.escapin.android.ui.screens.souvenir.SouvenirRoute
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
+
+// TEMPORAIRE : true = l'app s'ouvre directement sur la carte, sans connexion (pour tester les écrans).
+// Pour tester le Profil, mettre false : sans connexion il n'y a pas de token, et le back refuse GET /users/me.
+private const val SKIP_LOGIN_FOR_TESTING = false
+
+// TEMPORAIRE (en attendant la navigation) : true = une fois connecté, l'app ouvre la page Profil
+// au lieu de la carte. Remettre false pour retrouver la carte.
+private const val SHOW_PROFIL_FOR_TESTING = true
+
+// TEMPORAIRE (en attendant la navigation et la liste des souvenirs) : true = une fois connecté,
+// l'app ouvre ton souvenir le plus récent (GET /me/pins). Passe devant SHOW_PROFIL_FOR_TESTING.
+// Remettre false pour retrouver le Profil ou la carte.
+private const val SHOW_SOUVENIR_FOR_TESTING = true
 
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
@@ -44,7 +59,10 @@ class MainActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
             val authState by authViewModel.state.collectAsStateWithLifecycle()
 
-            var signedIn by rememberSaveable { mutableStateOf(tokenStore.hasSession()) }
+            // Une session déjà enregistrée sur le téléphone évite de se reconnecter à chaque lancement.
+            var signedIn by rememberSaveable {
+                mutableStateOf(SKIP_LOGIN_FOR_TESTING || (application as EscapinApp).tokenStore.hasSession())
+            }
             var addPinAt by rememberSaveable { mutableStateOf<PinDraft?>(null) }
             val screens = rememberSaveableStateHolder()
 
@@ -107,6 +125,26 @@ class MainActivity : ComponentActivity() {
                         onClearSignInError = authViewModel::clearSignInError,
                     )
 
+                } else if (SHOW_SOUVENIR_FOR_TESTING) {
+                    SouvenirRoute(
+                        souvenirId = null, // null = le plus récent
+                        onBack = { finish() },
+                        onSessionExpiree = {
+                            (application as EscapinApp).tokenStore.clear()
+                            toast(getString(R.string.profil_error_session_expired))
+                            signedIn = false
+                        },
+                    )
+                    
+                } else if (SHOW_PROFIL_FOR_TESTING) {
+                    ProfilRoute(
+                        onSessionExpiree = {
+                            (application as EscapinApp).tokenStore.clear()
+                            toast(getString(R.string.profil_error_session_expired))
+                            signedIn = false
+                        },
+                    )
+                    
                 } else {
                     val pin = addPinAt
                     if (pin == null) {
@@ -115,7 +153,7 @@ class MainActivity : ComponentActivity() {
                         screens.SaveableStateProvider("map") {
                             MapScreen(pins = pinState.pins, onAddPin = { addPinAt = it })
                         }
-
+                        
                     } else {
                         AddPinScreen(
                             draft = pin,
@@ -128,6 +166,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        
         // Pas au premier lancement : seulement si Android a recréé l'activité depuis le lien de retour.
         if (savedInstanceState == null) handleGitHubRedirect(intent)
     }
