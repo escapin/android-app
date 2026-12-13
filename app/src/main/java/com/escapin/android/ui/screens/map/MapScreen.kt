@@ -2,7 +2,7 @@ package com.escapin.android.ui.screens.map
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.escapin.android.data.pin.PinDraft
-import com.escapin.android.ui.screens.pin.AddPinSheet
+import com.escapin.android.ui.screens.pin.components.AddPinSheet
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility

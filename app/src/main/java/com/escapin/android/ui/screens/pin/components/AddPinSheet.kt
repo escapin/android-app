@@ -1,34 +1,41 @@
-package com.escapin.android.ui.screens.pin
+package com.escapin.android.ui.screens.pin.components
 
-import android.content.Context
-import android.location.Address
-import android.location.Geocoder
-import androidx.exifinterface.media.ExifInterface
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import com.escapin.android.R
 import com.escapin.android.data.pin.MAX_PIN_PHOTOS
 import com.escapin.android.data.pin.PinDraft
+import com.escapin.android.ui.screens.pin.readDate
+import com.escapin.android.ui.screens.pin.readGps
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.core.net.toUri
 
 /** Bottom sheet menu to create a pin from gallery photos, the camera, or a plain note */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,43 +107,14 @@ private fun Choice(icon: Int, label: Int, onClick: () -> Unit) {
     }
 }
 
-private fun readGps(context: Context, uri: Uri): Pair<Double, Double>? = runCatching {
-    context.contentResolver.openInputStream(uri)?.use { stream ->
-        val latLong = ExifInterface(stream).latLong
-        if (latLong != null && (latLong[0] != 0.0 || latLong[1] != 0.0)) {
-            latLong[0] to latLong[1]
-
-        } else {
-            null
+@Preview(showBackground = true)
+@Composable
+private fun AddPinSheetPreview() {
+    AppTheme {
+        Column {
+            Choice(R.drawable.ic_image, R.string.add_sheet_import) {}
+            Choice(R.drawable.ic_camera, R.string.add_sheet_camera) {}
+            Choice(R.drawable.ic_map_pin, R.string.add_sheet_note) {}
         }
     }
-}.getOrNull()
-
-@Suppress("DEPRECATION")
-internal suspend fun placeName(context: Context, lat: Double, lon: Double): String? = withContext(Dispatchers.IO) {
-    runCatching {
-        Geocoder(context)
-            .getFromLocation(lat, lon, 1)
-            ?.firstOrNull()
-            ?.label()
-    }.getOrNull()
 }
-
-private fun Address.label(): String? {
-    val placeName = featureName?.takeIf { name ->
-        name.length > 3 && name.none { it.isDigit() }
-    }
-
-    return placeName ?: locality ?: subAdminArea ?: adminArea
-}
-
-// EXIF "2026:08:12 14:03:00" -> "2026-08-12"
-private fun readDate(context: Context, uri: Uri): String? = runCatching {
-    context.contentResolver.openInputStream(uri)?.use { stream ->
-        ExifInterface(stream)
-            .getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)
-            ?.take(10)
-            ?.replace(':', '-')
-            ?.takeIf { Regex("[12]\\d{3}-\\d{2}-\\d{2}").matches(it) }
-    }
-}.getOrNull()

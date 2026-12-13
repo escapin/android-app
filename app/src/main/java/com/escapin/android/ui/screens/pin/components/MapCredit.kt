@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
@@ -24,4 +25,12 @@ internal fun MapCredit(modifier: Modifier = Modifier) {
         style = AppTheme.typography.labelSmall.copy(fontSize = 8.sp),
         color = AppTheme.colors.textSecondary.copy(alpha = 0.6f),
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MapCreditPreview() {
+    AppTheme {
+        MapCredit()
+    }
 }

@@ -28,7 +28,6 @@ import com.escapin.android.R
 import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.components.AppButtonSize
 import com.escapin.android.ui.components.AppButtonVariant
-import com.escapin.android.ui.screens.pin.PlaceSearchField
 import com.escapin.android.ui.screens.pin.PlaceSuggestion
 import com.escapin.android.ui.screens.pin.samePlace
 import com.escapin.android.ui.theme.AppTheme
@@ -40,7 +39,6 @@ import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
-
 
 /** Full-screen map for placing the pin */
 @Composable
