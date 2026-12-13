@@ -20,6 +20,7 @@ internal fun LazyListScope.demandesItems(
     demandes: List<DemandeAmi>,
     onAjouter: (DemandeAmi) -> Unit,
     onSupprimer: (DemandeAmi) -> Unit,
+    onClick: (DemandeAmi) -> Unit = {},
 ) {
     if (demandes.isEmpty()) {
         item { EmptyText(stringResource(R.string.amis_empty_requests)) }
@@ -34,6 +35,7 @@ internal fun LazyListScope.demandesItems(
             accepterLabel = stringResource(R.string.amis_request_add),
             onRefuser = { onSupprimer(demande) },
             onAccepter = { onAjouter(demande) },
+            onClick = { onClick(demande) },
             modifier = Modifier.padding(bottom = Spacing.s),
         )
     }

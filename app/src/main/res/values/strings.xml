@@ -92,6 +92,23 @@
     <string name="amis_empty_friends">Tu n’as pas encore d’amis. Ajoute-en un avec son pseudo !</string>
     <string name="amis_empty_requests">Aucune demande en attente.</string>
     <string name="amis_request_sent">Demande envoyée à @%1$s</string>
+    <string name="amis_activity_pinned">a épinglé %1$s</string>
+    <string name="amis_request_already_sent">Tu as déjà envoyé une demande à @%1$s.</string>
+    <string name="amis_now_friends">Tu es maintenant ami avec @%1$s !</string>
+    <string name="amis_already_friends">\@%1$s fait déjà partie de tes amis.</string>
+    <string name="amis_error_unknown_pseudo">Aucun utilisateur ne s’appelle @%1$s.</string>
+    <string name="amis_error_rate_limited">Trop de demandes d’affilée. Réessaie dans quelques minutes.</string>
+    <string name="amis_error_gone">Cette demande ou cet ami n’existe plus. La liste a été mise à jour.</string>
+    <!-- Recherche par pseudo (mêmes règles que le back : a-z, 0-9, « . », « _ », 2 à 30 caractères) -->
+    <string name="amis_search_results">Résultats</string>
+    <string name="amis_search_too_short">Tape au moins 2 caractères du pseudo.</string>
+    <string name="amis_search_invalid">Un pseudo ne contient que des lettres minuscules sans accent, des chiffres, « . » et « _ » (30 caractères max).</string>
+    <string name="amis_search_empty">Aucun utilisateur trouvé pour « %1$s ».</string>
+    <string name="amis_search_sent">Envoyée</string>
+    <string name="amis_search_friend">Ami</string>
+    <!-- Profil d'un ami -->
+    <string name="amis_profile_not_found">Ce profil n’existe pas (ou plus).</string>
+    <string name="amis_profile_rate_limited">Trop de profils ouverts d’affilée. Réessaie dans quelques minutes.</string>
     <!-- Temps écoulé depuis la dernière activité : « 2 h », « hier », « 3 j » -->
     <string name="time_now">à l’instant</string>
     <string name="time_minutes">%1$d min</string>
