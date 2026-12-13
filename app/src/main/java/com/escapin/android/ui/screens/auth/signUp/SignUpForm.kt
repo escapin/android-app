@@ -96,12 +96,12 @@ fun SignUpForm(
     }
 
     val generalErrorRes: Int? = signUpError
-        ?.takeIf { !it.concernsFirstStep && it != SignUpError.UsernameTaken }
+        ?.takeIf { !it.concernsFirstStep() && it != SignUpError.UsernameTaken }
         ?.messageRes()
 
     // An error with the email address or password was detected whilst submitting: you will be taken back to step 1 to correct it
     LaunchedEffect(signUpError) {
-        if (signUpError?.concernsFirstStep == true) onUsernameStepChange(false)
+        if (signUpError?.concernsFirstStep() == true) onUsernameStepChange(false)
     }
 
     val usernameValid = UsernameRules.isValid(username)
