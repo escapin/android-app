@@ -38,4 +38,13 @@ class AuthApi(private val client: HttpClient) {
             }
         }
     }
+
+    /** 200 + [TokenDto] */
+    suspend fun exchangeGithubCode(body: GithubExchangeBody): ApiResult<TokenDto> {
+        return apiCall {
+            client.post("auth/github/exchange") {
+                setBody(body)
+            }
+        }
+    }
 }

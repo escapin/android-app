@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.escapin.android.EscapinApp
 import com.escapin.android.data.auth.AuthRepository
+import com.escapin.android.data.auth.SignInError
+import com.escapin.android.data.auth.SignInOutcome
 import com.escapin.android.data.auth.SignUpError
 import com.escapin.android.data.auth.SignUpOutcome
 import com.escapin.android.data.auth.SignUpRequest
@@ -31,10 +33,14 @@ data class AuthUiState(
     val usernameStatus: UsernameStatus = UsernameStatus.Idle,
     val signUpLoading: Boolean = false,
     val signUpError: SignUpError? = null,
+    val signInLoading: Boolean = false,
+    val signInError: SignInError? = null,
 )
 
 sealed interface AuthEvent {
     data class SignedUp(val username: String) : AuthEvent
+    data object SignedIn : AuthEvent
+    data object GithubFailed : AuthEvent
 }
 
 class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
@@ -84,6 +90,41 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                 }
             }
         }
+    }
+
+    fun onSignIn(email: String, password: String) {
+        if (_state.value.signInLoading) return
+        _state.update { it.copy(signInLoading = true, signInError = null) }
+        viewModelScope.launch { handleSignIn(repository.signIn(email, password), fromGithub = false) }
+    }
+
+    fun onGithubCode(code: String) {
+        if (_state.value.signInLoading) return
+        _state.update { it.copy(signInLoading = true, signInError = null) }
+        viewModelScope.launch { handleSignIn(repository.signInWithGithubCode(code), fromGithub = true) }
+    }
+
+    fun onGithubFailed() {
+        viewModelScope.launch { _events.send(AuthEvent.GithubFailed) }
+    }
+
+    private suspend fun handleSignIn(outcome: SignInOutcome, fromGithub: Boolean) {
+        when (outcome) {
+            SignInOutcome.Success -> {
+                _state.update { it.copy(signInLoading = false) }
+                _events.send(AuthEvent.SignedIn)
+            }
+
+            is SignInOutcome.Failure -> {
+                // Pour GitHub il n'y a pas de formulaire où afficher l'erreur : on passe par un événement.
+                _state.update { it.copy(signInLoading = false, signInError = outcome.error.takeUnless { fromGithub }) }
+                if (fromGithub) _events.send(AuthEvent.GithubFailed)
+            }
+        }
+    }
+
+    fun clearSignInError() {
+        _state.update { it.copy(signInError = null) }
     }
 
     fun clearSignUpError() {
