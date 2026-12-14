@@ -1,18 +1,18 @@
 package com.escapin.android
 
+import com.escapin.android.data.auth.SessionManager
+import com.escapin.android.data.pin.PhotoPreparer
+import com.escapin.android.data.pin.PinApi
+import com.escapin.android.data.pin.PinRepository
+import com.escapin.android.data.pin.PlaceResolver
 import android.app.Application
 import io.ktor.client.HttpClient
 import com.escapin.android.data.amis.AmisApi
 import com.escapin.android.data.amis.AmisRepository
 import com.escapin.android.data.auth.AuthApi
 import com.escapin.android.data.auth.AuthRepository
-import com.escapin.android.data.auth.SessionManager
 import com.escapin.android.data.auth.TokenStore
 import com.escapin.android.data.network.ApiClient
-import com.escapin.android.data.pin.PhotoPreparer
-import com.escapin.android.data.pin.PinApi
-import com.escapin.android.data.pin.PinRepository
-import com.escapin.android.data.pin.PlaceResolver
 import com.escapin.android.data.profil.LecteurImageAndroid
 import com.escapin.android.data.profil.ProfilApi
 import com.escapin.android.data.profil.ProfilRepository
@@ -20,11 +20,8 @@ import com.escapin.android.data.souvenir.SouvenirApi
 import com.escapin.android.data.souvenir.SouvenirRepository
 
 /**
- * For object sharing (HTTP client, TokenStore, repositories)
- *
- * [sessionManager] ajoute le token à toutes les requêtes de [httpClient] et le renouvelle :
- * les autres pages (amis, carte, souvenirs…) n'ont qu'à utiliser [httpClient].
- * Un seul [SessionManager] pour toute l'app : deux refresh en parallèle déconnecteraient l'utilisateur.
+ * Application class that holds shared objects: HTTP client, TokenStore and repositories.
+ * Only one SessionManager for the whole app: two parallel refreshes would sign the user out
  */
 class EscapinApp : Application() {
     val tokenStore by lazy { TokenStore(this) }

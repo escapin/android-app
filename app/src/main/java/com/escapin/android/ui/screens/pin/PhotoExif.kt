@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 
+/** Reads GPS position and date from photo EXIF data */
+
 internal fun readGps(context: Context, uri: Uri): Pair<Double, Double>? = runCatching {
     context.contentResolver.openInputStream(uri)?.use { stream ->
         val latLong = ExifInterface(stream).latLong
@@ -16,7 +18,7 @@ internal fun readGps(context: Context, uri: Uri): Pair<Double, Double>? = runCat
     }
 }.getOrNull()
 
-// EXIF "2026:08:12 14:03:00" -> "2026-08-12"
+// EXIF "2026:08:12 14:03:00" becomes "2026-08-12"
 internal fun readDate(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver.openInputStream(uri)?.use { stream ->
         ExifInterface(stream)

@@ -32,7 +32,7 @@ import com.escapin.android.ui.screens.auth.NarrowWidthFraction
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
-/** Sign-in fields and actions */
+/** Sign-in form with email, password and forgot password link */
 @Composable
 fun SignInForm(
     onSignIn: (email: String, password: String) -> Unit,
@@ -83,6 +83,7 @@ fun SignInForm(
                     label = stringResource(R.string.auth_email_label),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 )
+
                 AppTextField(
                     value = password,
                     onValueChange = {

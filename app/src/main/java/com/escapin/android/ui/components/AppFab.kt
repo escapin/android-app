@@ -22,9 +22,7 @@ import com.escapin.android.ui.theme.Elevation
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/**
- * Floating action button
- */
+/** Floating action button */
 @Composable
 fun AppFab(
     icon: Painter,

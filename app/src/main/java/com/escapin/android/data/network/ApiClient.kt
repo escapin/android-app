@@ -18,14 +18,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.util.AttributeKey
 import kotlinx.serialization.json.Json
 
-/**
- * Ktor client (with JSON, timeouts and base URL)
- *
- * Avec une [SessionManager], chaque requête part avec `Authorization: Bearer <accessToken>` :
- * - si le token est expiré (15 min), il est renouvelé avant d'envoyer la requête ;
- * - si le back répond quand même 401, le token est renouvelé et la requête renvoyée une fois.
- * Les écrans n'ont donc rien à faire pour le token : ils appellent l'API, c'est tout.
- */
+/** Builds the Ktor client with JSON, timeouts and the base URL */
 
 object ApiClient {
     fun create(baseUrl: String, session: SessionManager? = null): HttpClient =

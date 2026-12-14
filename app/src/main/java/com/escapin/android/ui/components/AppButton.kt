@@ -35,23 +35,12 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Pill shaped button with variants, sizes and a loading state */
+
 enum class AppButtonVariant { Primary, Secondary, White }
 
 enum class AppButtonSize { S, M, L }
 
-/**
- * Bouton de l'app, en forme de pilule.
- *
- * Maquettes : « Se connecter » et « Ajouter le pin » (L, pleine largeur via
- * `Modifier.fillMaxWidth()`), « Refuser » / « Accepter » (M), « Modifier », « Partager »,
- * « Modifier le profil » (S avec icône), « Déplacer » posé sur la carte (White).
- *
- * La hauteur visible est exacte ([Sizes.buttonS]/[Sizes.buttonM]/[Sizes.buttonL]) ; la zone
- * tactile est étendue à 48dp autour du bouton si nécessaire.
- *
- * @param loading affiche un spinner à la place du contenu, sans changer la taille du bouton, et
- *   désactive les clics.
- */
 @Composable
 fun AppButton(
     text: String,
@@ -80,7 +69,7 @@ fun AppButton(
                 .padding(horizontal = size.horizontalPadding()),
             contentAlignment = Alignment.Center,
         ) {
-            // Le contenu reste mesuré (mais invisible) pendant le loading : la largeur ne bouge pas.
+            // Content stays measured but hidden while loading, so the width does not change.
             Row(
                 modifier = Modifier.alpha(if (loading) 0f else 1f),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -93,6 +82,7 @@ fun AppButton(
                         modifier = Modifier.size(size.iconSize()),
                     )
                 }
+
                 Text(
                     text = text,
                     style = size.textStyle(),
@@ -100,6 +90,7 @@ fun AppButton(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(size.iconSize()),
@@ -110,8 +101,6 @@ fun AppButton(
         }
     }
 }
-
-// ─── Résolution variante / taille → tokens ──────────────────
 
 private data class AppButtonColors(
     val container: Color,
@@ -126,9 +115,11 @@ private fun AppButtonVariant.colors(enabled: Boolean): AppButtonColors {
         AppButtonVariant.Primary ->
             if (enabled) AppButtonColors(c.primary, c.onPrimary, border = null)
             else AppButtonColors(c.disabled, c.onDisabled, border = null)
+
         AppButtonVariant.Secondary ->
             if (enabled) AppButtonColors(c.secondaryContainer, c.onSecondaryContainer, border = null)
             else AppButtonColors(c.disabled, c.onDisabled, border = null)
+
         AppButtonVariant.White ->
             if (enabled) AppButtonColors(c.background, c.ink, border = c.border)
             else AppButtonColors(c.background, c.onDisabled, border = c.disabled)
@@ -157,8 +148,6 @@ private fun AppButtonSize.textStyle(): TextStyle = when (this) {
     AppButtonSize.L -> AppTheme.typography.titleMedium
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
 @Composable
 private fun ButtonStatesRow(variant: AppButtonVariant, size: AppButtonSize) {
     val icon = if (size == AppButtonSize.S) painterResource(R.drawable.ic_pencil) else null
@@ -174,30 +163,28 @@ private fun ButtonVariantPreview(variant: AppButtonVariant) {
     AppTheme {
         Column(
             modifier = Modifier
-                // Bouton White posé sur un fond coloré, comme sur la carte.
                 .background(if (variant == AppButtonVariant.White) AppTheme.colors.surface else AppTheme.colors.background)
                 .padding(Spacing.m),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            // Par ligne : enabled / disabled / loading
             AppButtonSize.entries.forEach { size -> ButtonStatesRow(variant, size) }
         }
     }
 }
 
-@Preview(showBackground = true, name = "Primary — S/M/L × enabled/disabled/loading")
+@Preview(showBackground = true, name = "Primary - S/M/L - enabled/disabled/loading")
 @Composable
 private fun AppButtonPrimaryPreview() = ButtonVariantPreview(AppButtonVariant.Primary)
 
-@Preview(showBackground = true, name = "Secondary — S/M/L × enabled/disabled/loading")
+@Preview(showBackground = true, name = "Secondary - S/M/L - enabled/disabled/loading")
 @Composable
 private fun AppButtonSecondaryPreview() = ButtonVariantPreview(AppButtonVariant.Secondary)
 
-@Preview(showBackground = true, name = "White — S/M/L × enabled/disabled/loading")
+@Preview(showBackground = true, name = "White - S/M/L - enabled/disabled/loading")
 @Composable
 private fun AppButtonWhitePreview() = ButtonVariantPreview(AppButtonVariant.White)
 
-@Preview(showBackground = true, name = "Cas réels des maquettes")
+@Preview(showBackground = true, name = "Examples of mock-ups")
 @Composable
 private fun AppButtonUsagesPreview() {
     AppTheme {
@@ -207,10 +194,12 @@ private fun AppButtonUsagesPreview() {
         ) {
             AppButton(text = "Se connecter", onClick = {}, size = AppButtonSize.L, modifier = Modifier.fillMaxWidth())
             AppButton(text = "Se connecter", onClick = {}, size = AppButtonSize.L, modifier = Modifier.fillMaxWidth(), loading = true)
+
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 AppButton(text = "Refuser", onClick = {}, variant = AppButtonVariant.Secondary)
                 AppButton(text = "Accepter", onClick = {})
             }
+
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 AppButton(
                     text = "Partager",
@@ -219,6 +208,7 @@ private fun AppButtonUsagesPreview() {
                     size = AppButtonSize.S,
                     leadingIcon = painterResource(R.drawable.ic_share),
                 )
+
                 AppButton(
                     text = "Modifier le profil",
                     onClick = {},
@@ -227,6 +217,7 @@ private fun AppButtonUsagesPreview() {
                     leadingIcon = painterResource(R.drawable.ic_pencil),
                 )
             }
+
             AppButton(text = "Déplacer", onClick = {}, variant = AppButtonVariant.White, size = AppButtonSize.S)
         }
     }

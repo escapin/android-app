@@ -64,7 +64,7 @@ fun AddPinSheet(
         }
     }
 
-    // The document selector deletes the GPS data from photos by default
+    // The photo picker strips GPS data, so the document picker is used
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) finish(uris.take(MAX_PIN_PHOTOS).map {
             it.toString()
@@ -78,16 +78,19 @@ fun AddPinSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = AppTheme.colors.backgroundWarm) {
         Column(Modifier
             .navigationBarsPadding()
-            .padding(bottom = Spacing.m)) {
+            .padding(bottom = Spacing.m)
+        ) {
             Choice(R.drawable.ic_image, R.string.add_sheet_import) { gallery.launch(arrayOf("image/*")) }
+
             Choice(R.drawable.ic_camera, R.string.add_sheet_camera) {
                 val dir = File(context.cacheDir, "photos").apply { mkdirs() }
                 val file = File(dir, "pin_${System.currentTimeMillis()}.jpg")
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 
                 cameraUri = uri.toString()
-                runCatching { camera.launch(uri) } // If there is no photo app
+                runCatching { camera.launch(uri) } // The device may have no camera app
             }
+
             Choice(R.drawable.ic_map_pin, R.string.add_sheet_note) { onDraft(PinDraft(here.first, here.second)) }
         }
     }

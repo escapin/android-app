@@ -63,7 +63,7 @@ fun PinPickerDialog(
             .background(AppTheme.colors.backgroundWarm)) {
             MaplibreMap(modifier = Modifier.fillMaxSize(), state = mapState, overlay = {})
 
-            // The edge of the pin is in the centre of the map
+            // The pin tip must sit on the map center, so shift it up by half its height.
             androidx.compose.foundation.Image(
                 painterResource(R.drawable.ic_pin_mine),
                 null,

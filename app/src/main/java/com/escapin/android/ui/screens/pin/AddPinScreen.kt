@@ -68,12 +68,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Screen to create a new pin with place, date, photos and visibility */
+
 private const val MaxTitleLength = 100
 private const val MaxDescriptionLength = 2000
 
 private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
-/** Add pin screen */
 @Composable
 fun AddPinScreen(
     draft: PinDraft,
@@ -100,7 +101,7 @@ fun AddPinScreen(
     var autoTitle by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
 
-    // Pre-fills the name until the user changes it
+    // Pre-fills the title with the place name until the user edits it
     LaunchedEffect(latitude, longitude, picking) {
         if (picking || (title.isNotEmpty() && title != autoTitle)) return@LaunchedEffect
         val name = placeName(context, latitude, longitude)?.take(MaxTitleLength) ?: ""
@@ -179,6 +180,7 @@ fun AddPinScreen(
                     tint = colors.ink,
                 )
             }
+
             Text(
                 text = stringResource(R.string.add_pin_title),
                 style = typography.titleLarge,
@@ -263,6 +265,7 @@ fun AddPinScreen(
                         .height(BorderWidth.thin)
                         .background(colors.borderWarm),
                 )
+
                 Column(
                     modifier = Modifier
                         .padding(horizontal = Spacing.screen, vertical = Spacing.m)
@@ -276,6 +279,7 @@ fun AddPinScreen(
                             color = colors.error,
                         )
                     }
+
                     AppButton(
                         text = stringResource(R.string.add_pin_submit),
                         onClick = {

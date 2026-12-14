@@ -67,7 +67,6 @@ private fun rememberIsOnline(): Boolean {
     return online
 }
 
-/** Search bar with suggestions below it */
 @Composable
 fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit, modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
@@ -86,12 +85,13 @@ fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit
             return@LaunchedEffect
         }
 
-        delay(300.milliseconds) // Pause in typing
+        delay(300.milliseconds) // Wait for a pause in typing
         val found = suggestPlaces(query.trim(), lat, lon)
         if (found == null) {
             photonDown = true
             return@LaunchedEffect
         }
+
         results = found
         empty = found.isEmpty()
     }
@@ -103,12 +103,14 @@ fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit
             placeholder = stringResource(R.string.map_search_placeholder),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         )
+
         if (results.isNotEmpty() || empty) {
             Surface(color = AppTheme.colors.surface, shape = Shapes.medium, shadowElevation = Elevation.floating) {
                 Column {
                     if (empty) {
                         Text(stringResource(R.string.map_search_empty), Modifier.padding(Spacing.m))
                     }
+
                     results.forEach { place ->
                         Column(
                             Modifier
@@ -125,6 +127,7 @@ fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit
                             Text(place.name, style = AppTheme.typography.titleMedium, color = AppTheme.colors.ink)
                             Text(place.detail, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
                         }
+
                         HorizontalDivider(color = AppTheme.colors.divider)
                     }
                 }

@@ -12,6 +12,8 @@ import java.util.TimeZone
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
+/** Loads and creates pins, including photo upload */
+
 sealed interface LoadPinsOutcome {
     data class Success(val pins: List<MapPin>) : LoadPinsOutcome
     data class Failure(val error: PinError) : LoadPinsOutcome
@@ -46,11 +48,7 @@ class PinRepository(
         }
     }
 
-    /**
-     * 1. GET /me/friends (only if "with who" is filled)
-     * 2. POST /media for each photo
-     * 3. POST /pins
-     */
+    /** Gets friends if needed, uploads the photos, then creates the pin */
     suspend fun createPin(pin: NewPin): CreatePinOutcome {
         var participantIds = emptyList<Long>()
         if (pin.withWho.isNotEmpty()) {

@@ -2,6 +2,8 @@ package com.escapin.android.data.auth
 
 import kotlinx.serialization.Serializable
 
+/** Request and response bodies of the auth routes */
+
 /** POST /users */
 @Serializable
 data class RegisterBody(

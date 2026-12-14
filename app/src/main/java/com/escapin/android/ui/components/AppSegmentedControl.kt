@@ -42,7 +42,7 @@ import com.escapin.android.ui.theme.Spacing
 
 private const val SlideDurationMs = 300
 
-/** Pill Switch */
+/** Pill shaped switch to choose one option among a few */
 @Composable
 fun AppSegmentedControl(
     options: List<String>,
@@ -121,6 +121,7 @@ fun AppSegmentedControl(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+
                         val count = badges.getOrNull(index)
                         if (count != null && count > 0) CountBadge(count)
                     }
@@ -168,6 +169,7 @@ private fun AppSegmentedControlPreview() {
                     modifier = Modifier.width(260.dp),
                 )
             }
+
             AppSegmentedControl(
                 options = listOf("Mes amis · 24", "Demandes"),
                 selectedIndex = 0,

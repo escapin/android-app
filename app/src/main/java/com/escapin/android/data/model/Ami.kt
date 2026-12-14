@@ -1,16 +1,7 @@
 package com.escapin.android.data.model
 
-/**
- * Un ami de l'utilisateur, tel que la page Amis l'affiche.
- *
- * Correspondance avec le back (`GET /me/friends`) : [id] = `id`, [pseudo] = `pseudo`,
- * [nom] = `name` (ou le pseudo si l'ami n'a pas mis de prénom). [avatar] est l'URL de sa photo,
- * demandée à `GET /media/{id}` car le back ne donne que l'id du média.
- *
- * @param pseudo sans le « @ » (ex. `jules.surf`) : l'écran l'ajoute à l'affichage.
- * @param avatar URL de la photo de profil, ou `null` : l'avatar affiche alors les initiales.
- * @param activite ce que l'ami a fait en dernier, ou `null` s'il n'a encore rien publié.
- */
+/** A friend as shown on the Friends page; [pseudo] has no @ prefix */
+
 data class Ami(
     val id: String,
     val nom: String,
@@ -19,26 +10,15 @@ data class Ami(
     val activite: ActiviteAmi? = null,
 )
 
-/**
- * Dernière activité d'un ami (ligne « a épinglé Calanque d'En-Vau · 2 h »). Le back n'a pas de
- * fil d'activité : c'est son dernier souvenir créé, pris dans `GET /me/friends/pins`.
- *
- * @param texte titre du souvenir épinglé (« Calanque d'En-Vau ») ; l'écran ajoute « a épinglé ».
- * @param quand moment de l'activité en millisecondes depuis 1970 (`System.currentTimeMillis()`).
- *   L'écran le transforme en « 2 h », « hier », « 3 j ».
- * @param photo URL de la vignette affichée à droite, ou `null` s'il n'y en a pas.
- */
+/** Last activity of a friend; [quand] is epoch milliseconds */
 data class ActiviteAmi(
     val texte: String,
     val quand: Long,
     val photo: String? = null,
 )
 
-/**
- * Une demande d'ami reçue, en attente d'une réponse (`GET /me/friend-requests`).
- *
- * @param amisEnCommun `null` : le back ne le calcule pas encore, la carte n'affiche que le pseudo.
- */
+
+/** A received friend request, waiting for an answer */
 data class DemandeAmi(
     val id: String,
     val nom: String,
@@ -47,7 +27,7 @@ data class DemandeAmi(
     val amisEnCommun: Int? = null,
 )
 
-/** Quand on accepte une demande, la personne devient un ami (sans activité pour l'instant). */
+/** When a request is accepted, the person becomes a friend with no activity yet */
 fun DemandeAmi.enAmi(): Ami = Ami(id = id, nom = nom, pseudo = pseudo, avatar = avatar)
 
 /** Un utilisateur trouvé par la recherche de pseudo (`GET /users/search`). */
@@ -77,12 +57,12 @@ data class ProfilPublic(
         get() = listOf(prenom, nom).filter { it.isNotBlank() }.joinToString(" ").ifBlank { pseudo }
 }
 
-// ─── Fausses données pour les Previews et la démo, en attendant le back ───
+// Fake data for previews and demo
 
 private const val HEURE = 60 * 60 * 1000L
 private const val JOUR = 24 * HEURE
 
-// Calculé au lancement : « 2 h » reste « 2 h » quel que soit le jour où on ouvre la démo.
+// Computed once at launch so relative times look the same on any day
 private val maintenant = System.currentTimeMillis()
 
 val AmisExemple = listOf(

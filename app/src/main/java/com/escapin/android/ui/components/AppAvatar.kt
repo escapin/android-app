@@ -30,19 +30,10 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Round user avatar showing a photo or colored initials */
+
 enum class AppAvatarSize { Xs, S, M, Xl }
 
-/**
- * Avatar rond d'un utilisateur : photo croppée si [image] est fournie, sinon initiales sur un fond
- * dont la couleur dépend de [seed] (toujours la même pour un même utilisateur).
- *
- * Maquettes : pile d'amis sur les cartes de pin (XS), listes d'amis et demandes (S/M), en-tête du
- * profil (XL avec [bordered]).
- *
- * @param seed clé de la couleur de fond. Par défaut le nom ; passer un identifiant stable
- *   (id utilisateur) pour que la couleur ne change pas si le nom est modifié.
- * @param bordered ajoute une bordure blanche épaisse (avatar XL du profil posé sur la bannière).
- */
 @Composable
 fun AppAvatar(
     name: String,
@@ -60,7 +51,13 @@ fun AppAvatar(
             .size(size.diameter())
             .clip(Shapes.circle)
             .background(colors.container)
-            .then(if (bordered) Modifier.border(BorderWidth.avatar, AppTheme.colors.background, Shapes.circle) else Modifier)
+            .then(
+                if (bordered) Modifier.border(
+                    BorderWidth.avatar,
+                    AppTheme.colors.background,
+                    Shapes.circle
+                ) else Modifier
+            )
             .clearAndSetSemantics { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
@@ -71,6 +68,7 @@ fun AppAvatar(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )
+
         } else {
             Text(
                 text = avatarInitials(name),
@@ -82,28 +80,22 @@ fun AppAvatar(
     }
 }
 
-// ─── Logique pure (testée dans AvatarColorTest / AvatarInitialsTest) ───
-
-/**
- * Index stable dans `[0, count)` pour [seed]. `String.hashCode()` est défini par la spec Java
- * (identique sur tous les appareils et à chaque lancement) ; `floorMod` évite les index négatifs.
- */
+/** Stable index for seed: hashCode is the same on every device, floorMod avoids negatives */
 internal fun avatarColorIndex(seed: String, count: Int): Int {
     require(count > 0) { "count doit être > 0" }
     return Math.floorMod(seed.hashCode(), count)
 }
 
-/** Première lettre des deux premiers mots, en majuscules. « » si le nom est vide. */
-internal fun avatarInitials(name: String): String =
-    name.trim()
+internal fun avatarInitials(name: String): String {
+    return name.trim()
         .split(Regex("\\s+"))
         .filter { it.isNotEmpty() }
         .take(2)
-        // Premier caractère au sens Unicode (code point), pour ne pas couper un emoji en deux.
-        .joinToString("") { word -> word.substring(0, Character.charCount(word.codePointAt(0))).uppercase() }
-
-// ─── Résolution taille / couleur → tokens ───────────────────
-
+        // First Unicode code point, so an emoji is not cut in half.
+        .joinToString("") { word ->
+            word.substring(0, Character.charCount(word.codePointAt(0))).uppercase()
+        }
+}
 private data class AppAvatarColors(val container: Color, val content: Color)
 
 @Composable
@@ -131,9 +123,7 @@ private fun AppAvatarSize.textStyle(): TextStyle = when (this) {
     AppAvatarSize.Xl -> AppTheme.typography.headlineSmall
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Initiales — tailles × couleurs")
+@Preview(showBackground = true, name = "Initials - Sizes x Colours")
 @Composable
 private fun AppAvatarInitialsPreview() {
     AppTheme {
@@ -141,7 +131,6 @@ private fun AppAvatarInitialsPreview() {
             modifier = Modifier.padding(Spacing.m),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            // Trois noms pris pour tomber sur les trois couleurs de fond.
             listOf("Tamara Andorine", "Jules", "Carine Lecomte").forEach { name ->
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -165,7 +154,6 @@ private fun AppAvatarImagePreview() {
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // ColorPainter simule une photo ; en vrai : painterResource / AsyncImage.
             val photo = ColorPainter(AppTheme.colors.pinFriends)
             AppAvatarSize.entries.forEach { size -> AppAvatar(name = "Jules Surf", size = size, image = photo) }
             AppAvatar(name = "Tamara Andorine", size = AppAvatarSize.Xl, bordered = true)

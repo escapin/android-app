@@ -34,15 +34,8 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/**
- * Barre de recherche en forme de pilule, avec une loupe à gauche.
- *
- * Maquettes : « Ajouter un ami par pseudo » (page Amis). Pensée pour resservir sur la carte
- * (recherche d'un lieu). Plus compacte qu'[AppTextField] : pas de label flottant ni d'erreur.
- *
- * @param onSubmit appelé quand on valide avec la touche du clavier ([imeAction]).
- * @param trailing contenu optionnel à droite (ex. bouton « envoyer » quand le champ n'est pas vide).
- */
+/** Pill shaped search bar with a magnifier icon */
+
 @Composable
 fun AppSearchBar(
     value: String,
@@ -66,7 +59,7 @@ fun AppSearchBar(
         textStyle = AppTheme.typography.bodyMedium.copy(color = colors.ink),
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = imeAction),
-        // Search, Send, Done, Go : la même action, quel que soit le bouton affiché par le clavier.
+        // Search, Send, Done and Go all trigger the same action.
         keyboardActions = KeyboardActions(onAny = { onSubmit() }),
         interactionSource = interactionSource,
         cursorBrush = SolidColor(colors.primary),
@@ -85,10 +78,11 @@ fun AppSearchBar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_search),
-                contentDescription = null, // le placeholder dit déjà à quoi sert le champ
+                contentDescription = null, // the placeholder already says what the field is for
                 modifier = Modifier.size(Sizes.iconM),
                 tint = colors.textSecondary,
             )
+
             Box(
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.CenterStart,
@@ -109,9 +103,7 @@ fun AppSearchBar(
     }
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Vide / rempli")
+@Preview(showBackground = true, name = "Search Bar")
 @Composable
 private fun AppSearchBarPreview() {
     AppTheme {

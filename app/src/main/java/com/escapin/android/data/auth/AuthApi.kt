@@ -8,9 +8,8 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 
-/**
- * Calls API requests for auth
- */
+/** Calls the auth routes of the backend */
+
 class AuthApi(private val client: HttpClient) {
     suspend fun isPseudoAvailable(pseudo: String): ApiResult<PseudoAvailabilityDto> {
         return apiCall {

@@ -35,7 +35,8 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/** Les quatre onglets de la barre du bas, dans l'ordre d'affichage. */
+/** Bottom tab bar shared by the main screens */
+
 enum class AppTab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Carte(R.string.nav_map, R.drawable.ic_nav_map),
     Souvenirs(R.string.nav_souvenirs, R.drawable.ic_nav_souvenirs),
@@ -43,13 +44,6 @@ enum class AppTab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Profil(R.string.nav_profile, R.drawable.ic_nav_profile),
 }
 
-/**
- * Barre de navigation du bas (Carte / Souvenirs / Amis / Profil), partagée par les écrans
- * principaux.
- *
- * Ne sait pas quel écran est affiché : l'appelant le lui dit avec [selected] et réagit aux clics
- * avec [onSelect]. À placer dans le `bottomBar` d'un `Scaffold`.
- */
 @Composable
 fun AppBottomNavBar(
     selected: AppTab,
@@ -62,10 +56,10 @@ fun AppBottomNavBar(
     ) {
         Row(
             modifier = Modifier
-                // Garde la barre au-dessus des boutons système d'Android (edge-to-edge).
+                // Keeps the bar above the Android system buttons (edge to edge).
                 .navigationBarsPadding()
                 .height(Sizes.navBar)
-                // Annonce à TalkBack « onglet 2 sur 4 ».
+                // Tells TalkBack which tab it is, for example tab 2 of 4.
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -88,7 +82,6 @@ private fun RowScope.NavItem(tab: AppTab, selected: Boolean, onClick: () -> Unit
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterVertically),
     ) {
-        // Pastille rose derrière l'icône de l'onglet actif.
         Box(
             modifier = Modifier
                 .clip(Shapes.pill)
@@ -98,11 +91,12 @@ private fun RowScope.NavItem(tab: AppTab, selected: Boolean, onClick: () -> Unit
         ) {
             Icon(
                 painter = painterResource(tab.icon),
-                contentDescription = null, // le libellé en dessous suffit
+                contentDescription = null, // the label below is enough
                 modifier = Modifier.size(Sizes.iconM),
                 tint = if (selected) colors.onPrimary else colors.textSecondary,
             )
         }
+
         Text(
             text = stringResource(tab.label),
             style = AppTheme.typography.labelSmall,
@@ -113,9 +107,7 @@ private fun RowScope.NavItem(tab: AppTab, selected: Boolean, onClick: () -> Unit
     }
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Onglet Souvenirs actif")
+@Preview(showBackground = true, name = "Nav bar")
 @Composable
 private fun AppBottomNavBarPreview() {
     AppTheme {

@@ -1,4 +1,3 @@
-// Theme.kt
 package com.escapin.android.ui.theme
 
 import androidx.compose.material3.MaterialTheme
@@ -6,6 +5,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+
+/** App theme that provides colors and typography */
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
