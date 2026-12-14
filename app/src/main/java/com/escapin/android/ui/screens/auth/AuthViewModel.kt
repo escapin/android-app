@@ -14,6 +14,7 @@ import com.escapin.android.data.auth.SignUpOutcome
 import com.escapin.android.data.auth.SignUpRequest
 import com.escapin.android.data.auth.UsernameRules
 import com.escapin.android.data.auth.UsernameStatus
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 /** State and logic for sign-in, sign-up and username check */
 
@@ -72,7 +72,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             when (val outcome = repository.signUp(request)) {
                 is SignUpOutcome.Success -> {
                     _state.update { it.copy(signUpLoading = false) }
-                    _events.send(AuthEvent.SignedUp(outcome.user.pseudo))
+                    _events.send(AuthEvent.SignedUp(outcome.user.username))
                 }
 
                 is SignUpOutcome.Failure -> _state.update {
@@ -100,6 +100,12 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         if (_state.value.signInLoading) return
         _state.update { it.copy(signInLoading = true, signInError = null) }
         viewModelScope.launch { handleSignIn(repository.signInWithGithubCode(code), fromGithub = true) }
+    }
+
+    fun onGoogleToken(idToken: String) {
+        if (_state.value.signInLoading) return
+        _state.update { it.copy(signInLoading = true, signInError = null) }
+        viewModelScope.launch { handleSignIn(repository.signInWithGoogleToken(idToken), fromGithub = false) }
     }
 
     fun onGithubFailed() {

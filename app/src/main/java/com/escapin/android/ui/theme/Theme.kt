@@ -1,7 +1,9 @@
 package com.escapin.android.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -29,3 +31,18 @@ object AppTheme {
         @Composable @ReadOnlyComposable
         get() = MaterialTheme.typography
 }
+
+// Lets native Material components (ripple, cursor, selection) use our colors
+internal fun AppColors.toMaterial(): ColorScheme = lightColorScheme(
+    primary = primary,
+    onPrimary = onPrimary,
+    secondary = accent,
+    onSecondary = onAccent,
+    background = background,
+    onBackground = ink,
+    surface = background,
+    onSurface = ink,
+    onSurfaceVariant = textSecondary,
+    outline = border,
+    error = error,
+)

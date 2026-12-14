@@ -1,12 +1,12 @@
 <resources>
     <string name="app_name">Escapin</string>
 
-    <!-- Composants de base -->
+    <!-- Base components -->
     <string name="text_field_show_password">Afficher le mot de passe</string>
     <string name="text_field_hide_password">Masquer le mot de passe</string>
     <string name="text_field_default_error">Saisie invalide</string>
 
-    <!-- Auth (connexion / inscription) -->
+    <!-- Auth, sign in and sign up -->
     <string name="auth_tab_sign_in">Connexion</string>
     <string name="auth_tab_sign_up">Inscription</string>
     <string name="auth_email_label">Email</string>
@@ -14,17 +14,16 @@
     <string name="auth_or">OU</string>
     <string name="auth_google">Continuer avec Google</string>
     <string name="auth_facebook">Continuer avec Facebook</string>
-    <!-- ID client OAuth de type « Application Web » (Google Cloud Console > Identifiants). -->
+    <!-- OAuth client ID of type Web application, from Google Cloud Console -->
     <string name="google_web_client_id" translatable="false">356022938722-r58qelahb74pu4lshm6pgta4qap7f0qu.apps.googleusercontent.com</string>
-    <string name="auth_google_success">Connecté en tant que %1$s</string>
     <string name="auth_google_error">Connexion Google impossible : %1$s</string>
     <string name="auth_github">Continuer avec GitHub</string>
-    <!-- Client ID de l'OAuth App GitHub (Settings > Developer settings > OAuth Apps). -->
+    <!-- Client ID of the GitHub OAuth App -->
     <string name="github_client_id" translatable="false">REMPLACER_PAR_TON_GITHUB_CLIENT_ID</string>
     <string name="auth_github_success">Code GitHub reçu, prêt à être envoyé au backend</string>
     <string name="auth_github_error">Connexion GitHub impossible : %1$s</string>
 
-    <!-- Connexion -->
+    <!-- Sign in -->
     <string name="sign_in_title">Content de te revoir !</string>
     <string name="sign_in_subtitle">Tes pins t’attendent là où tu les as laissés</string>
     <string name="sign_in_forgot_password">Mot de passe oublié ?</string>
@@ -32,84 +31,84 @@
     <string name="sign_in_no_account">Pas encore de compte ?</string>
     <string name="sign_in_sign_up">S’inscrire</string>
 
-    <!-- Navigation (barre du bas) -->
+    <!-- Bottom navigation -->
     <string name="nav_map">Carte</string>
-    <string name="nav_souvenirs">Souvenirs</string>
+    <string name="nav_memories">Souvenirs</string>
     <string name="nav_friends">Amis</string>
     <string name="nav_profile">Profil</string>
 
-    <!-- Souvenir (page détail) -->
-    <string name="souvenir_back">Retour</string>
-    <string name="souvenir_favorite_add">Ajouter aux favoris</string>
-    <string name="souvenir_favorite_remove">Retirer des favoris</string>
-    <string name="souvenir_with">Avec %1$s</string>
-    <string name="souvenir_edit">Modifier</string>
-    <string name="souvenir_share">Partager</string>
-    <string name="souvenir_share_text">%1$s, à %2$s : un souvenir partagé avec Escapin</string>
-    <string name="souvenir_share_text_no_place">%1$s : un souvenir partagé avec Escapin</string>
+    <!-- Memory detail page -->
+    <string name="memory_back">Retour</string>
+    <string name="memory_favorite_add">Ajouter aux favoris</string>
+    <string name="memory_favorite_remove">Retirer des favoris</string>
+    <string name="memory_with">Avec %1$s</string>
+    <string name="memory_edit">Modifier</string>
+    <string name="memory_share">Partager</string>
+    <string name="memory_share_text">%1$s, à %2$s : un souvenir partagé avec Escapin</string>
+    <string name="memory_share_text_no_place">%1$s : un souvenir partagé avec Escapin</string>
 
-    <!-- Souvenir relié au back -->
-    <string name="souvenir_empty">Tes souvenirs apparaîtront ici.</string>
-    <string name="souvenir_error_not_found">Ce souvenir n\'existe plus.</string>
-    <string name="souvenir_load_error_retry">Réessayer</string>
+    <!-- Memory backend messages -->
+    <string name="memory_empty">Tes souvenirs apparaîtront ici.</string>
+    <string name="memory_error_not_found">Ce souvenir n\'existe plus.</string>
+    <string name="memory_load_error_retry">Réessayer</string>
 
-    <!-- Souvenir (modification) -->
-    <string name="souvenir_edit_title">Modifier le souvenir</string>
-    <string name="souvenir_field_title">Titre</string>
-    <string name="souvenir_field_place">Lieu</string>
-    <string name="souvenir_field_date">Date</string>
-    <string name="souvenir_field_with">Avec qui</string>
-    <string name="souvenir_field_with_placeholder">Carine Lecomte, Jules…</string>
-    <string name="souvenir_field_description">Ton souvenir</string>
-    <string name="souvenir_title_required">Le titre est obligatoire</string>
-    <string name="souvenir_photos">Photos</string>
-    <string name="souvenir_change_cover">Changer la photo</string>
-    <string name="souvenir_add_photo">Ajouter des photos</string>
-    <string name="souvenir_remove_photo">Retirer la photo</string>
-    <string name="souvenir_cancel">Annuler</string>
-    <string name="souvenir_save">Enregistrer</string>
+    <!-- Memory edit page -->
+    <string name="memory_edit_title">Modifier le souvenir</string>
+    <string name="memory_field_title">Titre</string>
+    <string name="memory_field_place">Lieu</string>
+    <string name="memory_field_date">Date</string>
+    <string name="memory_field_with">Avec qui</string>
+    <string name="memory_field_with_placeholder">Carine Lecomte, Jules…</string>
+    <string name="memory_field_description">Ton souvenir</string>
+    <string name="memory_title_required">Le titre est obligatoire</string>
+    <string name="memory_photos">Photos</string>
+    <string name="memory_change_cover">Changer la photo</string>
+    <string name="memory_add_photo">Ajouter des photos</string>
+    <string name="memory_remove_photo">Retirer la photo</string>
+    <string name="memory_cancel">Annuler</string>
+    <string name="memory_save">Enregistrer</string>
     <string name="date_picker_ok">OK</string>
 
-    <!-- Amis (liste d'amis et demandes) -->
-    <string name="amis_title">Amis</string>
-    <string name="amis_search_placeholder">Ajouter un ami par pseudo</string>
-    <string name="amis_search_send">Envoyer la demande</string>
-    <string name="amis_tab_friends">Mes amis · %1$d</string>
-    <string name="amis_tab_requests">Demandes</string>
-    <string name="amis_recently_active">Récemment actifs</string>
-    <string name="amis_requests_received">Demandes reçues</string>
-    <string name="amis_mutual_friends">%1$s · %2$d amis en commun</string>
-    <string name="amis_activity">%1$s · %2$s</string>
-    <string name="amis_refuse">Refuser</string>
-    <string name="amis_accept">Accepter</string>
-    <string name="amis_request_delete">Supprimer</string>
-    <string name="amis_request_add">Ajouter</string>
-    <string name="amis_remove">Retirer %1$s de tes amis</string>
-    <string name="amis_remove_title">Retirer %1$s ?</string>
-    <string name="amis_remove_text">%1$s ne fera plus partie de tes amis. Tu pourras lui renvoyer une demande plus tard.</string>
-    <string name="amis_remove_confirm">Retirer</string>
-    <string name="amis_cancel">Annuler</string>
-    <string name="amis_empty_friends">Tu n’as pas encore d’amis. Ajoute-en un avec son pseudo !</string>
-    <string name="amis_empty_requests">Aucune demande en attente.</string>
-    <string name="amis_request_sent">Demande envoyée à @%1$s</string>
-    <string name="amis_activity_pinned">a épinglé %1$s</string>
-    <string name="amis_request_already_sent">Tu as déjà envoyé une demande à @%1$s.</string>
-    <string name="amis_now_friends">Tu es maintenant ami avec @%1$s !</string>
-    <string name="amis_already_friends">\@%1$s fait déjà partie de tes amis.</string>
-    <string name="amis_error_unknown_pseudo">Aucun utilisateur ne s’appelle @%1$s.</string>
-    <string name="amis_error_rate_limited">Trop de demandes d’affilée. Réessaie dans quelques minutes.</string>
-    <string name="amis_error_gone">Cette demande ou cet ami n’existe plus. La liste a été mise à jour.</string>
-    <!-- Recherche par pseudo (mêmes règles que le back : a-z, 0-9, « . », « _ », 2 à 30 caractères) -->
-    <string name="amis_search_results">Résultats</string>
-    <string name="amis_search_too_short">Tape au moins 2 caractères du pseudo.</string>
-    <string name="amis_search_invalid">Un pseudo ne contient que des lettres minuscules sans accent, des chiffres, « . » et « _ » (30 caractères max).</string>
-    <string name="amis_search_empty">Aucun utilisateur trouvé pour « %1$s ».</string>
-    <string name="amis_search_sent">Envoyée</string>
-    <string name="amis_search_friend">Ami</string>
-    <!-- Profil d'un ami -->
-    <string name="amis_profile_not_found">Ce profil n’existe pas (ou plus).</string>
-    <string name="amis_profile_rate_limited">Trop de profils ouverts d’affilée. Réessaie dans quelques minutes.</string>
-    <!-- Temps écoulé depuis la dernière activité : « 2 h », « hier », « 3 j » -->
+    <!-- Friends list and requests -->
+    <string name="friends_title">Amis</string>
+    <string name="friends_search_placeholder">Ajouter un ami par pseudo</string>
+    <string name="friends_search_send">Envoyer la demande</string>
+    <string name="friends_tab_friends">Mes amis · %1$d</string>
+    <string name="friends_tab_requests">Demandes</string>
+    <string name="friends_recently_active">Récemment actifs</string>
+    <string name="friends_requests_received">Demandes reçues</string>
+    <string name="friends_mutual_friends">%1$s · %2$d amis en commun</string>
+    <string name="friends_activity">%1$s · %2$s</string>
+    <string name="friends_decline">Refuser</string>
+    <string name="friends_accept">Accepter</string>
+    <string name="friends_request_delete">Supprimer</string>
+    <string name="friends_request_add">Ajouter</string>
+    <string name="friends_remove">Retirer %1$s de tes amis</string>
+    <string name="friends_remove_title">Retirer %1$s ?</string>
+    <string name="friends_remove_text">%1$s ne fera plus partie de tes amis. Tu pourras lui renvoyer une demande plus tard.</string>
+    <string name="friends_remove_confirm">Retirer</string>
+    <string name="friends_cancel">Annuler</string>
+    <string name="friends_empty_friends">Tu n’as pas encore d’amis. Ajoute-en un avec son pseudo !</string>
+    <string name="friends_empty_requests">Aucune demande en attente.</string>
+    <string name="friends_request_sent">Demande envoyée à @%1$s</string>
+    <string name="friends_activity_pinned">a épinglé %1$s</string>
+    <string name="friends_request_already_sent">Tu as déjà envoyé une demande à @%1$s.</string>
+    <string name="friends_now_friends">Tu es maintenant ami avec @%1$s !</string>
+    <string name="friends_already_friends">\@%1$s fait déjà partie de tes amis.</string>
+    <string name="friends_error_unknown_username">Aucun utilisateur ne s’appelle @%1$s.</string>
+    <string name="friends_error_rate_limited">Trop de demandes d’affilée. Réessaie dans quelques minutes.</string>
+    <string name="friends_error_gone">Cette demande ou cet ami n’existe plus. La liste a été mise à jour.</string>
+    <!-- Username search, same rules as the backend: a-z 0-9 . _ and 2 to 30 chars -->
+    <string name="friends_search_results">Résultats</string>
+    <string name="friends_search_too_short">Tape au moins 2 caractères du pseudo.</string>
+    <string name="friends_search_invalid">Un pseudo ne contient que des lettres minuscules sans accent, des chiffres, « . » et « _ » (30 caractères max).</string>
+    <string name="friends_search_empty">Aucun utilisateur trouvé pour « %1$s ».</string>
+    <string name="friends_search_sent">Envoyée</string>
+    <string name="friends_search_friend">Ami</string>
+    <!-- Friend profile -->
+    <string name="friends_profile_not_found">Ce profil n’existe pas (ou plus).</string>
+    <string name="friends_profile_rate_limited">Trop de profils ouverts d’affilée. Réessaie dans quelques minutes.</string>
+    <!-- Time since the last activity -->
     <string name="time_now">à l’instant</string>
     <string name="time_minutes">%1$d min</string>
     <string name="time_hours">%1$d h</string>
@@ -117,67 +116,67 @@
     <string name="time_days">%1$d j</string>
     <string name="time_weeks">%1$d sem</string>
 
-    <!-- Profil (page) -->
-    <string name="profil_settings">Paramètres</string>
-    <string name="profil_edit">Modifier le profil</string>
-    <string name="profil_more_countries">+%1$d</string>
-    <string name="profil_trips">Mes voyages</string>
-    <string name="profil_countries_empty">Les pays que tu visites apparaîtront ici.</string>
-    <string name="profil_trips_empty">Pas encore de voyage. Épingle ton premier lieu sur la carte !</string>
-    <plurals name="profil_stat_pins">
+    <!-- Profile page -->
+    <string name="profile_settings">Paramètres</string>
+    <string name="profile_edit">Modifier le profil</string>
+    <string name="profile_more_countries">+%1$d</string>
+    <string name="profile_trips">Mes voyages</string>
+    <string name="profile_countries_empty">Les pays que tu visites apparaîtront ici.</string>
+    <string name="profile_trips_empty">Pas encore de voyage. Épingle ton premier lieu sur la carte !</string>
+    <plurals name="profile_stat_pins">
         <item quantity="one">pin</item>
         <item quantity="many">pins</item>
         <item quantity="other">pins</item>
     </plurals>
-    <string name="profil_stat_countries">pays</string>
-    <plurals name="profil_stat_friends">
+    <string name="profile_stat_countries">pays</string>
+    <plurals name="profile_stat_friends">
         <item quantity="one">ami</item>
         <item quantity="many">amis</item>
         <item quantity="other">amis</item>
     </plurals>
-    <!-- « Août 2026, 12 pins » -->
-    <plurals name="profil_trip_meta">
+    <!-- Month, year and pin count of a trip -->
+    <plurals name="profile_trip_meta">
         <item quantity="one">%1$s, %2$d pin</item>
         <item quantity="many">%1$s, %2$d pins</item>
         <item quantity="other">%1$s, %2$d pins</item>
     </plurals>
 
-    <!-- Profil (modification) -->
-    <string name="profil_edit_title">Modifier le profil</string>
-    <string name="profil_change_banner">Changer la bannière</string>
-    <string name="profil_change_photo">Changer la photo</string>
-    <string name="profil_field_pseudo">Pseudo</string>
-    <string name="profil_field_first_name">Prénom</string>
-    <string name="profil_field_last_name">Nom</string>
-    <string name="profil_field_email">Email</string>
-    <string name="profil_field_city">Ville</string>
-    <string name="profil_field_city_placeholder">Bruxelles</string>
-    <string name="profil_pseudo_invalid">3 à 30 caractères : minuscules sans accent, chiffres, point ou tiret bas</string>
-    <string name="profil_email_invalid">Adresse email invalide</string>
-    <string name="profil_cancel">Annuler</string>
-    <string name="profil_save">Enregistrer</string>
-    <string name="profil_load_error_retry">Réessayer</string>
-    <string name="profil_error_network">Pas de connexion. Vérifie ton réseau et réessaie.</string>
-    <string name="profil_error_server">Le serveur a un souci. Réessaie dans un moment.</string>
-    <string name="profil_error_rate_limited">Trop d\'essais d\'affilée. Attends une minute et réessaie.</string>
-    <string name="profil_error_session_expired">Ta session a expiré. Reconnecte-toi.</string>
-    <string name="profil_error_pseudo_taken">Ce pseudo est déjà pris.</string>
-    <string name="profil_error_email_maybe_taken">Impossible d\'enregistrer. Cet email est peut-être déjà utilisé par un autre compte.</string>
-    <string name="profil_error_image_unreadable">Cette image ne peut pas être utilisée. Choisis une photo JPEG ou PNG.</string>
-    <string name="profil_error_image_too_large">Cette image est trop grande. Choisis-en une plus petite.</string>
-    <string name="profil_error_unknown">Une erreur est survenue. Réessaie.</string>
+    <!-- Profile edit page -->
+    <string name="profile_edit_title">Modifier le profil</string>
+    <string name="profile_change_banner">Changer la bannière</string>
+    <string name="profile_change_photo">Changer la photo</string>
+    <string name="profile_field_username">Pseudo</string>
+    <string name="profile_field_first_name">Prénom</string>
+    <string name="profile_field_last_name">Nom</string>
+    <string name="profile_field_email">Email</string>
+    <string name="profile_field_city">Ville</string>
+    <string name="profile_field_city_placeholder">Bruxelles</string>
+    <string name="profile_username_invalid">3 à 30 caractères : minuscules sans accent, chiffres, point ou tiret bas</string>
+    <string name="profile_email_invalid">Adresse email invalide</string>
+    <string name="profile_cancel">Annuler</string>
+    <string name="profile_save">Enregistrer</string>
+    <string name="profile_load_error_retry">Réessayer</string>
+    <string name="profile_error_network">Pas de connexion. Vérifie ton réseau et réessaie.</string>
+    <string name="profile_error_server">Le serveur a un souci. Réessaie dans un moment.</string>
+    <string name="profile_error_rate_limited">Trop d\'essais d\'affilée. Attends une minute et réessaie.</string>
+    <string name="profile_error_session_expired">Ta session a expiré. Reconnecte-toi.</string>
+    <string name="profile_error_username_taken">Ce pseudo est déjà pris.</string>
+    <string name="profile_error_email_maybe_taken">Impossible d\'enregistrer. Cet email est peut-être déjà utilisé par un autre compte.</string>
+    <string name="profile_error_image_unreadable">Cette image ne peut pas être utilisée. Choisis une photo JPEG ou PNG.</string>
+    <string name="profile_error_image_too_large">Cette image est trop grande. Choisis-en une plus petite.</string>
+    <string name="profile_error_unknown">Une erreur est survenue. Réessaie.</string>
 
-    <!-- Carte : barre de recherche -->
+    <!-- Map search bar -->
     <string name="map_search_placeholder">Rechercher un lieu</string>
     <string name="map_search_clear">Effacer la recherche</string>
     <string name="map_search_empty">Aucun résultat</string>
 
-    <!-- Carte : filtres -->
+    <!-- Map filters -->
     <string name="map_filter_mine">Mes Pins</string>
     <string name="map_filter_friends">Amis</string>
     <string name="map_filter_custom">Custom</string>
 
-    <!-- Carte : boutons de contrôle -->
+    <!-- Map control buttons -->
     <string name="map_control_north">Remettre le nord en haut</string>
     <string name="map_control_3d_on">Passer en 3D</string>
     <string name="map_control_3d_off">Repasser en 2D</string>
@@ -185,14 +184,14 @@
     <string name="map_control_locate">Centrer sur ma position</string>
     <string name="map_add_pin">Ajouter un pin</string>
 
-    <!-- Carte : groupes de pins -->
+    <!-- Map clusters -->
     <plurals name="map_cluster_pins">
         <item quantity="one">%1$d pin, appuie pour zoomer</item>
         <item quantity="other">%1$d pins, appuie pour zoomer</item>
     </plurals>
     <string name="map_cluster_count_max">%1$d+</string>
 
-    <!-- Carte : fiche d'un pin -->
+    <!-- Map pin card -->
     <plurals name="map_pin_photos">
         <item quantity="one">%1$d photo</item>
         <item quantity="other">%1$d photos</item>
@@ -247,9 +246,12 @@
     <string name="sign_in_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>
     <string name="sign_in_error_unknown">Une erreur est survenue. Réessaie.</string>
     <string name="auth_github_failed">Connexion GitHub impossible. Réessaie.</string>
+    <string name="auth_google_failed">Connexion Google impossible. Réessaie.</string>
+    <string name="auth_google_no_account">Aucun compte Escapin n’est lié à ce compte Google. Crée d’abord un compte.</string>
+    <string name="auth_google_email_taken">Cet e-mail est déjà utilisé par un compte Escapin.</string>
 
 
-    <!-- Nouveau pin -->
+    <!-- New pin -->
     <string name="add_pin_title">Nouveau pin</string>
     <string name="add_pin_close">Fermer</string>
     <string name="add_pin_move">Déplacer</string>
@@ -270,7 +272,7 @@
     <string name="add_sheet_camera">Prendre une photo</string>
     <string name="add_sheet_note">Pin sans photo / note rapide</string>
 
-    <!-- Erreurs des pins -->
+    <!-- Pin errors -->
     <string name="pin_error_network">Impossible de joindre le serveur. Vérifie ta connexion.</string>
     <string name="pin_error_rate_limited">Trop de tentatives. Réessaie dans une minute.</string>
     <string name="pin_error_server">Le serveur rencontre un problème. Réessaie plus tard.</string>

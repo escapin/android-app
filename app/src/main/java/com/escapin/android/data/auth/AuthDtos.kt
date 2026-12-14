@@ -1,5 +1,6 @@
 package com.escapin.android.data.auth
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Request and response bodies of the auth routes */
@@ -7,19 +8,19 @@ import kotlinx.serialization.Serializable
 /** POST /users */
 @Serializable
 data class RegisterBody(
-    val pseudo: String,
+    @SerialName("pseudo") val username: String,
     val email: String,
     val password: String,
     val name: String? = null,
     val surname: String? = null,
-    val cguAccepted: Boolean,
+    @SerialName("cguAccepted") val termsAccepted: Boolean,
 )
 
 /** Response POST /users */
 @Serializable
 data class UserDto(
     val id: Long,
-    val pseudo: String,
+    @SerialName("pseudo") val username: String,
     val name: String? = null,
     val surname: String? = null,
 )
@@ -46,10 +47,10 @@ data class RefreshBody(
     val refreshToken: String,
 )
 
-/** Response GET /pseudo-availability */
+/** Response GET /username-availability */
 @Serializable
-data class PseudoAvailabilityDto(
-    val pseudo: String,
+data class UsernameAvailabilityDto(
+    @SerialName("pseudo") val username: String,
     val available: Boolean,
 )
 
@@ -57,5 +58,12 @@ data class PseudoAvailabilityDto(
 @Serializable
 data class GithubExchangeBody(
     val code: String,
+    val deviceName: String? = null,
+)
+
+/** POST /auth/google */
+@Serializable
+data class GoogleAuthBody(
+    val idToken: String,
     val deviceName: String? = null,
 )

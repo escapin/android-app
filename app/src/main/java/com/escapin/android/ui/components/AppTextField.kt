@@ -7,12 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -24,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -58,7 +54,7 @@ fun AppTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
-    // Shared by the field and its decoration so the border reacts to focus.
+    // Shared by the field and its decoration so the border reacts to focus
     val interactionSource = remember { MutableInteractionSource() }
 
     val colors = AppTheme.colors
@@ -113,7 +109,7 @@ fun AppTextField(
             interactionSource = interactionSource,
             cursorBrush = SolidColor(if (isError) colors.error else colors.primary),
         ) { innerTextField ->
-            // Material decoration box reads bodyLarge and bodySmall, so we replace them with input styles.
+            // Material decoration box reads bodyLarge and bodySmall, so we replace them with input styles
             MaterialTheme(
                 typography = typography.copy(bodyLarge = typography.bodyMedium, bodySmall = typography.labelSmall),
             ) {
@@ -168,20 +164,6 @@ fun AppTextField(
                 color = colors.error,
             )
         }
-    }
-}
-
-@Composable
-private fun PasswordToggle(visible: Boolean, onToggle: () -> Unit, enabled: Boolean) {
-    IconButton(onClick = onToggle, enabled = enabled) {
-        Icon(
-            // TODO: use the Lucide icon from Figma
-            painter = painterResource(if (visible) R.drawable.ic_eye_off else R.drawable.ic_eye),
-            contentDescription = stringResource(
-                if (visible) R.string.text_field_hide_password else R.string.text_field_show_password,
-            ),
-            modifier = Modifier.size(Sizes.iconM),
-        )
     }
 }
 

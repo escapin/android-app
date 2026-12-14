@@ -59,7 +59,7 @@ fun AppSearchBar(
         textStyle = AppTheme.typography.bodyMedium.copy(color = colors.ink),
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = imeAction),
-        // Search, Send, Done and Go all trigger the same action.
+        // Search, Send, Done and Go all trigger the same action
         keyboardActions = KeyboardActions(onAny = { onSubmit() }),
         interactionSource = interactionSource,
         cursorBrush = SolidColor(colors.primary),

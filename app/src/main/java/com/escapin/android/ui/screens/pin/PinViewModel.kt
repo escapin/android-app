@@ -64,7 +64,7 @@ class PinViewModel(private val repository: PinRepository) : ViewModel() {
 
     fun create(pin: NewPin) {
         if (_state.value.saving) return
-        loadJob?.cancel() // An older list must not overwrite the new pin.
+        loadJob?.cancel() // An older list must not overwrite the new pin
         _state.update { it.copy(saving = true, saveError = null) }
 
         saveJob = viewModelScope.launch {

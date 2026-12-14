@@ -6,7 +6,9 @@ import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.tan
 
-/** Feature shown on the map (a single pine tree or a cluster of pine trees close together) */
+/** Groups pins that touch on screen into clusters */
+
+/** Item shown on the map: a single pin or a cluster of close pins */
 sealed interface MapItem {
     data class Single(val pin: MapPin) : MapItem
 

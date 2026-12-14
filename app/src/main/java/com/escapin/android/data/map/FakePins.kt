@@ -1,5 +1,7 @@
 package com.escapin.android.data.map
 
+/** Fake pins for previews */
+
 object FakePins {
     val all: List<MapPin> = listOf(
         MapPin(

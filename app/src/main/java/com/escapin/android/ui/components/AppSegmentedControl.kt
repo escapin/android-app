@@ -40,9 +40,10 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Pill shaped switch to choose one option among a few */
+
 private const val SlideDurationMs = 300
 
-/** Pill shaped switch to choose one option among a few */
 @Composable
 fun AppSegmentedControl(
     options: List<String>,

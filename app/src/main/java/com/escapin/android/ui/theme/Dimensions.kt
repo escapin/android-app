@@ -73,12 +73,12 @@ object Sizes {
     val authHeader = 200.dp
     val logo = 80.dp
     val navBar = 64.dp
-    val souvenirCover = 300.dp
-    val souvenirPhoto = 100.dp
+    val memoryCover = 300.dp
+    val memoryPhoto = 100.dp
     val friendThumbnail = 48.dp
     val headerIcon = 40.dp
 
     val cardButton = 125.dp
-    val profilBanner = 200.dp
-    val voyageThumbnail = 64.dp
+    val profileBanner = 200.dp
+    val tripThumbnail = 64.dp
 }

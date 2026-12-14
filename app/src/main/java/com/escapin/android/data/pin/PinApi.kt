@@ -14,11 +14,12 @@ import io.ktor.client.request.setBody
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 
+/** Calls the pin and media routes of the backend */
+
 private const val UPLOAD_TIMEOUT_MS = 60_000L
 
 /** Calls the pin routes; all of them need an access token */
 class PinApi(private val client: HttpClient) {
-    /** 200 + list of [PinDto] */
     suspend fun myPins(token: String): ApiResult<List<PinDto>> {
         return apiCall {
             client.get("me/pins") {
@@ -27,7 +28,6 @@ class PinApi(private val client: HttpClient) {
         }
     }
 
-    /** 200 + list of [PinDto] */
     suspend fun friendsPins(token: String): ApiResult<List<PinDto>> {
         return apiCall {
             client.get("me/friends/pins") {
@@ -36,7 +36,6 @@ class PinApi(private val client: HttpClient) {
         }
     }
 
-    /** 201 + [PinDto] */
     suspend fun createPin(token: String, body: CreatePinBody): ApiResult<PinDto> {
         return apiCall {
             client.post("pins") {
@@ -46,7 +45,6 @@ class PinApi(private val client: HttpClient) {
         }
     }
 
-    /** 200 + list of [FriendDto] */
     suspend fun friends(token: String): ApiResult<List<FriendDto>> {
         return apiCall {
             client.get("me/friends") {
@@ -55,7 +53,6 @@ class PinApi(private val client: HttpClient) {
         }
     }
 
-    /** 201 + [MediaDto] */
     suspend fun uploadPinPhoto(token: String, jpeg: ByteArray): ApiResult<MediaDto> {
         return apiCall {
             client.post("media") {
@@ -83,7 +80,6 @@ class PinApi(private val client: HttpClient) {
         }
     }
 
-    /** 204 */
     suspend fun deleteMedia(token: String, id: String): ApiResult<Unit> {
         return apiCall {
             client.delete("media/$id") {

@@ -69,7 +69,7 @@ fun AppButton(
                 .padding(horizontal = size.horizontalPadding()),
             contentAlignment = Alignment.Center,
         ) {
-            // Content stays measured but hidden while loading, so the width does not change.
+            // Content stays measured but hidden while loading, so the width does not change
             Row(
                 modifier = Modifier.alpha(if (loading) 0f else 1f),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),

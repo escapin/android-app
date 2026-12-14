@@ -1,5 +1,7 @@
 package com.escapin.android.data.map
 
+/** Pin as shown on the map */
+
 enum class PinType {
     Mine,
     Friends,

@@ -1,5 +1,7 @@
 package com.escapin.android.data.pin
 
+/** Pin draft from the map and the new pin filled in the form */
+
 const val MAX_PIN_PHOTOS = 10
 
 enum class PinVisibility { Friends, Private, Public }

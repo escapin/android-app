@@ -82,7 +82,7 @@ fun AppAvatar(
 
 /** Stable index for seed: hashCode is the same on every device, floorMod avoids negatives */
 internal fun avatarColorIndex(seed: String, count: Int): Int {
-    require(count > 0) { "count doit être > 0" }
+    require(count > 0) { "count must be > 0" }
     return Math.floorMod(seed.hashCode(), count)
 }
 
@@ -91,7 +91,7 @@ internal fun avatarInitials(name: String): String {
         .split(Regex("\\s+"))
         .filter { it.isNotEmpty() }
         .take(2)
-        // First Unicode code point, so an emoji is not cut in half.
+        // First Unicode code point, so an emoji is not cut in half
         .joinToString("") { word ->
             word.substring(0, Character.charCount(word.codePointAt(0))).uppercase()
         }

@@ -1,7 +1,5 @@
 package com.escapin.android.ui.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -96,18 +94,3 @@ val LightAppColors = AppColors(
 )
 
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }
-
-// Lets native Material components (ripple, cursor, selection) use our colors
-internal fun AppColors.toMaterial(): ColorScheme = lightColorScheme(
-    primary = primary,
-    onPrimary = onPrimary,
-    secondary = accent,
-    onSecondary = onAccent,
-    background = background,
-    onBackground = ink,
-    surface = background,
-    onSurface = ink,
-    onSurfaceVariant = textSecondary,
-    outline = border,
-    error = error,
-)

@@ -5,7 +5,7 @@ import com.escapin.android.data.network.ApiError
 import com.escapin.android.data.network.ApiResult
 import kotlinx.coroutines.CancellationException
 
-/** Sign-up, sign-in and GitHub login logic on top of the auth API and the token store */
+/** Sign-up, sign-in, GitHub and Google login on top of the auth API and the token store */
 
 sealed interface SignUpOutcome {
     data class Success(val user: UserDto) : SignUpOutcome
@@ -22,7 +22,7 @@ class AuthRepository(
     private val tokenStore: TokenStore,
 ) {
     suspend fun checkUsername(username: String): UsernameStatus =
-        when (val result = api.isPseudoAvailable(username)) {
+        when (val result = api.isUsernameAvailable(username)) {
             is ApiResult.Success ->
                 if (result.value.available) UsernameStatus.Available else UsernameStatus.Taken
 
@@ -33,19 +33,18 @@ class AuthRepository(
             }
         }
 
-    /** Creates the account, logs in automatically and stores the tokens */
     suspend fun signUp(request: SignUpRequest): SignUpOutcome {
         val email = request.email.trim().lowercase()
 
         val user = when (
             val registered = api.register(
                 RegisterBody(
-                    pseudo = request.username,
+                    username = request.username,
                     email = email,
                     password = request.password,
                     name = request.firstName,
                     surname = request.lastName,
-                    cguAccepted = true, // Is required in the form (step 1)
+                    termsAccepted = true,
                 ),
             )
         ) {
@@ -76,6 +75,10 @@ class AuthRepository(
 
     suspend fun signInWithGithubCode(code: String): SignInOutcome {
         return finishLogin(api.exchangeGithubCode(GithubExchangeBody(code, deviceName())))
+    }
+
+    suspend fun signInWithGoogleToken(idToken: String): SignInOutcome {
+        return finishLogin(api.signInWithGoogle(GoogleAuthBody(idToken, deviceName())))
     }
 
     private fun finishLogin(result: ApiResult<TokenDto>): SignInOutcome {
@@ -124,6 +127,9 @@ private fun ApiError.toSignInError(): SignInError = when (this) {
         status == 429 -> SignInError.RateLimited
         status >= 500 -> SignInError.Server
         code == "invalid_login_code" -> SignInError.GithubFailed
+        code == "registration_required" -> SignInError.GoogleNoAccount
+        code == "email_taken" -> SignInError.GoogleEmailTaken
+        code == "invalid_google_token" || code == "google_unavailable" -> SignInError.GoogleFailed
         status == 401 -> SignInError.InvalidCredentials
         else -> SignInError.Unknown
     }

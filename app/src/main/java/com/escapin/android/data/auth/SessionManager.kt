@@ -2,24 +2,23 @@ package com.escapin.android.data.auth
 
 import com.escapin.android.data.network.ApiError
 import com.escapin.android.data.network.ApiResult
-import com.escapin.android.data.network.SansToken
+import com.escapin.android.data.network.NoToken
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
-import java.io.IOException
 
-/**
- * Ce dont la session a besoin pour lire et ranger les tokens. [TokenStore] le fait sur le
- * téléphone (chiffré) ; les tests utilisent un simple stockage en mémoire.
- */
-interface StockageTokens {
+/** Token storage interface and the session manager that renews tokens */
+
+/** Where the session reads and stores tokens, encrypted on the phone and in memory in tests */
+interface TokenStorage {
     fun accessToken(): String?
     fun refreshToken(): String?
     fun isAccessTokenExpired(): Boolean
@@ -27,84 +26,65 @@ interface StockageTokens {
     fun clear()
 }
 
-/**
- * Donne un access token valide à [com.escapin.android.data.network.ApiClient], et le renouvelle
- * avec `POST /sessions/refresh` quand il expire.
- *
- * Le back renvoie un nouveau refresh token à chaque refresh et invalide l'ancien : deux refresh en
- * même temps feraient échouer le second. Le [Mutex] garantit qu'un seul refresh part à la fois ;
- * les autres requêtes attendent et réutilisent le token obtenu.
- *
- * @param client fourni plus tard (lambda) car le client HTTP a lui-même besoin de cette classe.
- */
+/** Gives a valid access token and renews it with one refresh at a time, since each refresh invalidates the old token */
 class SessionManager(
-    private val stockage: StockageTokens,
+    private val storage: TokenStorage,
     private val client: () -> HttpClient,
 ) {
-    private val verrou = Mutex()
+    private val lock = Mutex()
 
-    /** Token à mettre dans l'en-tête, renouvelé d'abord s'il a expiré. `null` = pas connecté. */
-    suspend fun accessTokenValide(): String? {
-        val token = stockage.accessToken() ?: return null
-        if (!stockage.isAccessTokenExpired()) return token
-        return renouveler(tokenRefuse = token)
+    /** Access token, renewed first if expired, null when signed out */
+    suspend fun hasValidAccessToken(): String? {
+        val token = storage.accessToken() ?: return null
+        if (!storage.isAccessTokenExpired()) return token
+        return renew(tokenRejected = token)
     }
 
-    /**
-     * Pour le code qui passe le token lui-même (PinRepository, `bearerAuth(token)`) : appelle [call]
-     * avec un token valide et, si le back répond 401, renouvelle la session et réessaie une fois.
-     * Sans session (ou refresh refusé) : échec 401 `session_expired`. Refresh impossible pour une
-     * autre raison (réseau, 500…) : échec [ApiError.Network], les tokens sont gardés.
-     */
+    /** Calls [call] with a valid token and retries once after a 401, network errors keep the tokens */
     suspend fun <T> authorized(call: suspend (accessToken: String) -> ApiResult<T>): ApiResult<T> {
-        val token = accessTokenValide() ?: return ApiResult.Failure(sansToken())
+        val token = hasValidAccessToken() ?: return ApiResult.Failure(noToken())
         val result = call(token)
         if (!result.isUnauthorized()) return result
 
-        val nouveau = renouveler(tokenRefuse = token) ?: return ApiResult.Failure(sansToken())
-        return call(nouveau)
+        val newValue = renew(tokenRejected = token) ?: return ApiResult.Failure(noToken())
+        return call(newValue)
     }
 
-    private fun sansToken(): ApiError =
-        if (stockage.refreshToken() == null) ApiError.Http(status = 401, code = "session_expired") else ApiError.Network
+    private fun noToken(): ApiError =
+        if (storage.refreshToken() == null) ApiError.Http(status = 401, code = "session_expired") else ApiError.Network
 
     private fun ApiResult<*>.isUnauthorized(): Boolean =
         this is ApiResult.Failure && (error as? ApiError.Http)?.status == 401
 
-    /**
-     * Renouvelle la session et rend le nouvel access token, ou `null` si c'est impossible.
-     *
-     * @param tokenRefuse le token qui vient d'échouer. Si une autre requête a déjà renouvelé la
-     *   session pendant qu'on attendait le verrou, on reprend directement son token.
-     */
-    suspend fun renouveler(tokenRefuse: String?): String? = verrou.withLock {
-        val actuel = stockage.accessToken()
-        if (actuel != null && actuel != tokenRefuse && !stockage.isAccessTokenExpired()) return@withLock actuel
+    /** Returns a new access token or null, reuses the token of a refresh done while waiting for the lock */
+    suspend fun renew(tokenRejected: String?): String? = lock.withLock {
+        val current = storage.accessToken()
+        if (current != null && current != tokenRejected && !storage.isAccessTokenExpired()) return@withLock current
 
-        val refreshToken = stockage.refreshToken() ?: return@withLock null
+        val refreshToken = storage.refreshToken() ?: return@withLock null
         try {
-            val reponse = client().post("sessions/refresh") {
-                attributes.put(SansToken, Unit)
+            val response = client().post("sessions/refresh") {
+                attributes.put(NoToken, Unit)
                 setBody(RefreshBody(refreshToken))
             }
             when {
-                reponse.status.isSuccess() -> {
-                    val tokens = reponse.body<TokenDto>()
-                    stockage.save(tokens)
+                response.status.isSuccess() -> {
+                    val tokens = response.body<TokenDto>()
+                    storage.save(tokens)
                     tokens.accessToken
                 }
-                // Refresh token expiré (15 jours) ou session révoquée : il faut se reconnecter.
-                reponse.status == HttpStatusCode.Unauthorized -> {
-                    stockage.clear()
+                // Refresh token expired or session revoked: the user must sign in again
+                response.status == HttpStatusCode.Unauthorized -> {
+                    storage.clear()
                     null
                 }
-                // 429, 500… : on garde les tokens, un prochain essai pourra réussir.
+                // 429 or 5xx: keep the tokens so a later try can work
                 else -> null
             }
         } catch (e: CancellationException) {
             throw e
         } catch (_: IOException) {
-            null // pas de réseau : on garde les tokens
+            null // No network: keep the tokens
         } catch (_: SerializationException) {
             null
         }

@@ -24,7 +24,7 @@ object ApiClient {
     fun create(baseUrl: String, session: SessionManager? = null): HttpClient =
         create(OkHttp.create(), baseUrl, session)
 
-    /** Même client, avec un moteur au choix (un faux serveur dans les tests). */
+    /** Same client with any engine, a fake server in tests */
     internal fun create(engine: HttpClientEngine, baseUrl: String, session: SessionManager?): HttpClient {
         val client = HttpClient(engine) {
             expectSuccess = false
@@ -47,37 +47,35 @@ object ApiClient {
                 contentType(ContentType.Application.Json)
             }
         }
-        if (session != null) client.ajouterToken(session)
+        if (session != null) client.addToken(session)
         return client
     }
 
-    private fun HttpClient.ajouterToken(session: SessionManager) {
+    private fun HttpClient.addToken(session: SessionManager) {
         plugin(HttpSend).intercept { request ->
-            // Pas de token sur le refresh lui-même, ni sur la connexion : un 401 y veut dire
-            // « mauvais mot de passe », pas « token expiré ».
-            if (request.attributes.contains(SansToken) || request.estConnexion()) return@intercept execute(request)
+            // No token on refresh or sign-in: a 401 there means a wrong password, not an expired token
+            if (request.attributes.contains(NoToken) || request.isSignInMode()) return@intercept execute(request)
 
-            // Pas connecté : la requête part sans token (inscription, connexion…).
-            val token = session.accessTokenValide() ?: return@intercept execute(request)
+            // Signed out: the request goes without a token
+            val token = session.hasValidAccessToken() ?: return@intercept execute(request)
             request.headers[HttpHeaders.Authorization] = "Bearer $token"
 
             val call = execute(request)
             if (call.response.status != HttpStatusCode.Unauthorized) return@intercept call
 
-            // Token refusé (session révoquée côté serveur, horloge du téléphone décalée…) :
-            // un seul nouvel essai avec un token neuf. Si le refresh échoue, on rend le 401.
-            val nouveau = session.renouveler(tokenRefuse = token) ?: return@intercept call
-            request.headers[HttpHeaders.Authorization] = "Bearer $nouveau"
+            // Token refused: one retry with a fresh token, a failed refresh gives back the 401
+            val newValue = session.renew(tokenRejected = token) ?: return@intercept call
+            request.headers[HttpHeaders.Authorization] = "Bearer $newValue"
             execute(request)
         }
     }
 }
 
-/** `/sessions…` (sauf `/sessions/current`) et `/auth/…` : les routes de connexion. */
-private fun HttpRequestBuilder.estConnexion(): Boolean {
+/** Sign-in routes: /sessions except /sessions/current, and /auth */
+private fun HttpRequestBuilder.isSignInMode(): Boolean {
     val segments = url.encodedPathSegments
     return "auth" in segments || ("sessions" in segments && "current" !in segments)
 }
 
-/** À mettre sur une requête qui ne doit pas recevoir le token (le refresh). */
-internal val SansToken = AttributeKey<Unit>("SansToken")
+/** Marks a request that must not get the token */
+internal val NoToken = AttributeKey<Unit>("SansToken")

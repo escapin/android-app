@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.Address
 import android.location.Geocoder
 import android.net.Uri
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.abs
@@ -30,7 +31,13 @@ internal suspend fun suggestPlaces(query: String, lat: Double, lon: Double): Lis
             connection.readTimeout = 3_000
             connection.setRequestProperty("User-Agent", "Escapin-Android")
 
-            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val body = try {
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
+                connection.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                connection.disconnect()
+            }
+            val json = JSONObject(body)
             val features = json.getJSONArray("features")
 
             (0 until features.length()).mapNotNull { i ->
