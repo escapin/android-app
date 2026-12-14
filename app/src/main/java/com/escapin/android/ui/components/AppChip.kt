@@ -151,7 +151,6 @@ private fun AppChipFilterPreview() {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     AppChip("Mes Pins", AppChipVariant.Filter, selected = selected, onClick = {}, dotColor = AppTheme.colors.pinMine)
                     AppChip("Amis", AppChipVariant.Filter, selected = selected, onClick = {}, dotColor = AppTheme.colors.pinFriends)
-                    AppChip("Custom", AppChipVariant.Filter, selected = selected, onClick = {}, dotColor = AppTheme.colors.pinCustom)
                 }
             }
         }

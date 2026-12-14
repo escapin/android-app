@@ -1,6 +1,7 @@
 package com.escapin.android.data.pin
 
 /** Pin errors that the UI can display */
+
 sealed interface PinError {
     data object Network : PinError
     data object RateLimited : PinError

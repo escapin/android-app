@@ -85,7 +85,7 @@ fun PlaceSearchField(lat: Double, lon: Double, onPick: (PlaceSuggestion) -> Unit
             return@LaunchedEffect
         }
 
-        delay(300.milliseconds) // Wait for a pause in typing
+        delay(300.milliseconds)
         val found = suggestPlaces(query.trim(), lat, lon)
         if (found == null) {
             photonDown = true

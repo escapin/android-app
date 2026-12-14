@@ -1,5 +1,6 @@
 package com.escapin.android.data.pin
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Request and response bodies of the pin routes */
@@ -8,7 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class FriendDto(
     val id: Long,
-    val pseudo: String,
+    @SerialName("pseudo") val username: String,
     val name: String? = null,
     val avatarMediaId: String? = null,
 )

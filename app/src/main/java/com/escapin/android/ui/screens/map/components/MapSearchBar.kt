@@ -42,7 +42,7 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/** Map search bar and the list of matching pins. */
+/** Map search bar and the list of matching pins */
 
 private val ClearButtonSize = 40.dp
 private val ResultDotSize = 10.dp

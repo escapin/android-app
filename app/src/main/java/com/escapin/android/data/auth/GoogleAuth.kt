@@ -13,7 +13,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 /** Result type and call for Google sign-in with Credential Manager */
 
 sealed interface GoogleSignInResult {
-    /** Send [idToken] to the backend, which checks it before creating the session */
+    /** The [idToken] is sent to the backend, which checks it before creating the session */
     data class Success(val idToken: String, val email: String, val displayName: String?) : GoogleSignInResult
 
     data object Cancelled : GoogleSignInResult

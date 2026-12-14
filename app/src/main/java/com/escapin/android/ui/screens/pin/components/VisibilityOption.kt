@@ -25,7 +25,7 @@ import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.BorderWidth
 import com.escapin.android.ui.theme.Spacing
 
-/** Pin visibility option */
+/** Choice button for the pin visibility */
 
 @Composable
 internal fun RowScope.VisibilityOption(

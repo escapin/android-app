@@ -34,13 +34,17 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.R
-import com.escapin.android.ui.screens.auth.signIn.SignInForm
-import com.escapin.android.ui.screens.auth.signUp.SignUpForm
 import com.escapin.android.data.auth.SignInError
 import com.escapin.android.data.auth.SignUpError
 import com.escapin.android.data.auth.SignUpRequest
 import com.escapin.android.data.auth.UsernameStatus
 import com.escapin.android.ui.components.AppSegmentedControl
+import com.escapin.android.ui.screens.auth.components.AuthHeader
+import com.escapin.android.ui.screens.auth.components.NarrowWidthFraction
+import com.escapin.android.ui.screens.auth.components.OrDivider
+import com.escapin.android.ui.screens.auth.components.SocialSignInButtons
+import com.escapin.android.ui.screens.auth.signIn.SignInForm
+import com.escapin.android.ui.screens.auth.signUp.SignUpForm
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 

@@ -3,8 +3,8 @@ package com.escapin.android.data.auth
 import android.content.Context
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
-import com.escapin.android.BuildConfig
 import androidx.core.net.toUri
+import com.escapin.android.BuildConfig
 
 /** Result type and helpers for GitHub login */
 

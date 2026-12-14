@@ -28,11 +28,12 @@ import com.escapin.android.data.auth.SignInError
 import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.components.AppButtonSize
 import com.escapin.android.ui.components.AppTextField
-import com.escapin.android.ui.screens.auth.NarrowWidthFraction
+import com.escapin.android.ui.screens.auth.components.NarrowWidthFraction
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
 /** Sign-in form with email, password and forgot password link */
+
 @Composable
 fun SignInForm(
     onSignIn: (email: String, password: String) -> Unit,
@@ -139,6 +140,9 @@ private fun SignInError.messageRes(): Int = when (this) {
     SignInError.Network -> R.string.sign_in_error_network
     SignInError.Server -> R.string.sign_in_error_server
     SignInError.GithubFailed -> R.string.auth_github_failed
+    SignInError.GoogleFailed -> R.string.auth_google_failed
+    SignInError.GoogleNoAccount -> R.string.auth_google_no_account
+    SignInError.GoogleEmailTaken -> R.string.auth_google_email_taken
     SignInError.Unknown -> R.string.sign_in_error_unknown
 }
 

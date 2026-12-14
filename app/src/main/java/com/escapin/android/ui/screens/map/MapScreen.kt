@@ -1,23 +1,16 @@
 package com.escapin.android.ui.screens.map
 
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.escapin.android.data.pin.PinDraft
-import com.escapin.android.ui.screens.pin.components.AddPinSheet
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,9 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -37,19 +28,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.escapin.android.R
 import com.escapin.android.data.map.MapItem
@@ -57,20 +46,14 @@ import com.escapin.android.data.map.MapPin
 import com.escapin.android.data.map.PinType
 import com.escapin.android.data.map.clusterPins
 import com.escapin.android.data.map.rememberUserLocation
-import com.escapin.android.ui.components.AppChip
-import com.escapin.android.ui.components.AppChipVariant
-import com.escapin.android.ui.components.AppFab
-import com.escapin.android.ui.components.AppNavBar
-import com.escapin.android.ui.components.AppNavItem
+import com.escapin.android.data.pin.PinDraft
 import com.escapin.android.ui.screens.map.components.MapClusterMarker
-import com.escapin.android.ui.screens.map.components.MapControl
+import com.escapin.android.ui.screens.map.components.MapControlsColumn
 import com.escapin.android.ui.screens.map.components.MapPinMarker
-import com.escapin.android.ui.screens.map.components.MapSearchBar
-import com.escapin.android.ui.screens.map.components.MapSearchResults
+import com.escapin.android.ui.screens.map.components.MapTopBar
 import com.escapin.android.ui.screens.map.components.PinPreviewCard
 import com.escapin.android.ui.screens.map.components.UserLocationDot
-import com.escapin.android.ui.screens.map.components.pinColor
-import com.escapin.android.ui.theme.Sizes
+import com.escapin.android.ui.screens.pin.components.AddPinSheet
 import com.escapin.android.ui.theme.Spacing
 import kotlin.math.floor
 import kotlin.math.max
@@ -137,7 +120,8 @@ fun MapScreen(
     var query by remember { mutableStateOf("") }
     var activeFilters by rememberSaveable { mutableStateOf(PinType.entries.toSet()) }
     var selectedPinId by rememberSaveable { mutableStateOf<String?>(null) }
-    var likedIds by rememberSaveable(pins) { mutableStateOf(pins.filter { it.liked }.map { it.id }.toSet()) }
+    // Ids whose like was toggled here, so a reload of pins keeps them
+    var toggledLikes by rememberSaveable { mutableStateOf(emptySet<String>()) }
     var cardHeight by remember { mutableStateOf(0.dp) }
     var is3d by rememberSaveable { mutableStateOf(false) }
     var pendingLocate by remember { mutableStateOf(false) }
@@ -321,7 +305,7 @@ fun MapScreen(
         }
     }
 
-    val currentPins by rememberUpdatedState(pins) // Pins arrive after the first frame
+    val currentPins by rememberUpdatedState(pins)
 
     // Start on the user location if already accessible, otherwise on own pins (no permission prompt)
     LaunchedEffect(Unit) {
@@ -454,7 +438,16 @@ fun MapScreen(
                 },
             )
 
-            Column(
+            MapTopBar(
+                query = query,
+                onQueryChange = { query = it },
+                onSearch = { searchResults.firstOrNull()?.let(::openPinFromSearch) ?: focusManager.clearFocus() },
+                searchResults = searchResults,
+                onResultClick = ::openPinFromSearch,
+                activeFilters = activeFilters,
+                onToggleFilter = { type ->
+                    activeFilters = if (type in activeFilters) activeFilters - type else activeFilters + type
+                },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .windowInsetsPadding(
@@ -462,42 +455,7 @@ fun MapScreen(
                     )
                     .padding(horizontal = Spacing.screen)
                     .padding(top = Spacing.s),
-                verticalArrangement = Arrangement.spacedBy(Spacing.s),
-            ) {
-                MapSearchBar(
-                    query = query,
-                    onQueryChange = { query = it },
-                    onSearch = {
-                        searchResults.firstOrNull()?.let(::openPinFromSearch) ?: focusManager.clearFocus()
-                    },
-                )
-
-                if (isSearching) {
-                    MapSearchResults(
-                        results = searchResults,
-                        onPinClick = ::openPinFromSearch,
-                    )
-
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        PinType.entries.forEach { type ->
-                            AppChip(
-                                text = stringResource(type.filterLabelRes()),
-                                variant = AppChipVariant.Filter,
-                                selected = type in activeFilters,
-                                onClick = {
-                                    activeFilters = if (type in activeFilters) {
-                                        activeFilters - type
-                                    } else {
-                                        activeFilters + type
-                                    }
-                                },
-                                dotColor = type.pinColor(),
-                            )
-                        }
-                    }
-                }
-            }
+            )
 
             Column(
                 modifier = Modifier
@@ -507,76 +465,17 @@ fun MapScreen(
                     .padding(bottom = Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                Column(
+                MapControlsColumn(
+                    isRotated = isRotated,
+                    bearing = { mapState.cameraPosition.bearing.toFloat() },
+                    is3d = is3d,
+                    onResetNorth = ::resetNorth,
+                    onToggle3d = ::toggle3d,
+                    onFitAllPins = ::fitAllPins,
+                    onLocate = ::locate,
+                    onAddPin = { showAddSheet = true },
                     modifier = Modifier.align(Alignment.End),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
-                ) {
-                    AnimatedVisibility(
-                        visible = isRotated,
-                        enter = fadeIn() + scaleIn(),
-                        exit = fadeOut() + scaleOut(),
-                    ) {
-                        MapControl(
-                            contentDescription = stringResource(R.string.map_control_north),
-                            onClick = ::resetNorth,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_compass),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(Sizes.iconL)
-                                    .graphicsLayer {
-                                        rotationZ = -mapState.cameraPosition.bearing.toFloat()
-                                    },
-                            )
-                        }
-                    }
-
-                    MapControl(
-                        contentDescription = stringResource(
-                            if (is3d) R.string.map_control_3d_off else R.string.map_control_3d_on,
-                        ),
-                        onClick = ::toggle3d,
-                        selected = is3d,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_3d),
-                            contentDescription = null,
-                            modifier = Modifier.size(Sizes.iconL),
-                        )
-                    }
-
-                    MapControl(
-                        contentDescription = stringResource(R.string.map_control_fit),
-                        onClick = ::fitAllPins,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_fit_pins),
-                            contentDescription = null,
-                            modifier = Modifier.size(Sizes.iconL),
-                        )
-                    }
-
-                    MapControl(
-                        contentDescription = stringResource(R.string.map_control_locate),
-                        onClick = ::locate,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_locate),
-                            contentDescription = null,
-                            modifier = Modifier.size(Sizes.iconL),
-                        )
-                    }
-
-                    Spacer(Modifier.height(Spacing.xs))
-
-                    AppFab(
-                        icon = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.map_add_pin),
-                        onClick = { showAddSheet = true },
-                    )
-                }
+                )
 
                 AnimatedVisibility(
                     visible = selectedPin != null,
@@ -586,9 +485,9 @@ fun MapScreen(
                     lastSelectedPin?.let { pin ->
                         PinPreviewCard(
                             pin = pin,
-                            liked = pin.id in likedIds,
+                            liked = pin.liked != (pin.id in toggledLikes),
                             onLikeClick = {
-                                likedIds = if (pin.id in likedIds) likedIds - pin.id else likedIds + pin.id
+                                toggledLikes = if (pin.id in toggledLikes) toggledLikes - pin.id else toggledLikes + pin.id
                             },
                             onClick = { onPinOpen(pin) },
                             modifier = Modifier.onSizeChanged {
@@ -599,17 +498,6 @@ fun MapScreen(
                 }
             }
         }
-
-        AppNavBar(
-            items = listOf(
-                AppNavItem(stringResource(R.string.nav_map), R.drawable.ic_nav_map),
-                AppNavItem(stringResource(R.string.nav_souvenirs), R.drawable.ic_nav_souvenirs),
-                AppNavItem(stringResource(R.string.nav_friends), R.drawable.ic_nav_friends),
-                AppNavItem(stringResource(R.string.nav_profile), R.drawable.ic_nav_profile),
-            ),
-            selectedIndex = 0,
-            onSelect = { /* TODO navigation */ },
-        )
     }
 }
 
@@ -618,10 +506,4 @@ private fun MapPin.matches(query: String): Boolean {
     return title.contains(q, ignoreCase = true) ||
             place.contains(q, ignoreCase = true) ||
             authorName.contains(q, ignoreCase = true)
-}
-
-private fun PinType.filterLabelRes(): Int = when (this) {
-    PinType.Mine -> R.string.map_filter_mine
-    PinType.Friends -> R.string.map_filter_friends
-    PinType.Custom -> R.string.map_filter_custom
 }

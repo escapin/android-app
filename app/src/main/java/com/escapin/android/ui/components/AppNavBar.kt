@@ -2,6 +2,7 @@ package com.escapin.android.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -33,6 +33,8 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Bottom navigation bar */
+
 data class AppNavItem(
     val label: String,
     @DrawableRes val icon: Int,
@@ -41,7 +43,6 @@ data class AppNavItem(
 private val IndicatorWidth = 56.dp
 private val IndicatorHeight = 28.dp
 
-/** Bottom navigation bar */
 @Composable
 fun AppNavBar(
     items: List<AppNavItem>,
@@ -129,7 +130,7 @@ private fun AppNavBarPreview() {
         AppNavBar(
             items = listOf(
                 AppNavItem("Carte", R.drawable.ic_nav_map),
-                AppNavItem("Souvenirs", R.drawable.ic_nav_souvenirs),
+                AppNavItem("Souvenirs", R.drawable.ic_nav_memories),
                 AppNavItem("Amis", R.drawable.ic_nav_friends),
                 AppNavItem("Profil", R.drawable.ic_nav_profile),
             ),

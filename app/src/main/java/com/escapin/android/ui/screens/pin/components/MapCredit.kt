@@ -12,6 +12,7 @@ import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
 /** Compulsory attribution (OpenStreetMap licence) */
+
 @Composable
 internal fun MapCredit(modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current

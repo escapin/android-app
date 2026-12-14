@@ -5,6 +5,8 @@ import android.location.Geocoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Finds the place name and country code of a position */
+
 data class ResolvedPlace(val place: String?, val countryCode: String?)
 
 /** Finds the city and country of a position, for the "place" and "countryCode" fields */
