@@ -16,7 +16,6 @@ import com.escapin.android.ui.theme.Sizes
 internal fun PasswordToggle(visible: Boolean, onToggle: () -> Unit, enabled: Boolean) {
     IconButton(onClick = onToggle, enabled = enabled) {
         Icon(
-            // TODO: use the Lucide icon from Figma
             painter = painterResource(if (visible) R.drawable.ic_eye_off else R.drawable.ic_eye),
             contentDescription = stringResource(
                 if (visible) R.string.text_field_hide_password else R.string.text_field_show_password,
