@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.escapin.android.R
 import com.escapin.android.ui.components.AppButton
@@ -38,7 +37,9 @@ import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
 
-private const val MAP_STYLE_ASSET = "map_style.json" // Same style as MapScreen
+/** Small map that shows where the pin will be */
+
+private const val MAP_STYLE_ASSET = "map_style.json"
 private const val PREVIEW_ZOOM = 14.0
 private val PreviewHeight = 150.dp
 private val PreviewShape = RoundedCornerShape(Radius.l)

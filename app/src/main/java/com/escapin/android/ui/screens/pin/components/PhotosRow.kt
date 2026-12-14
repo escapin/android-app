@@ -41,7 +41,7 @@ internal fun PhotosRow(
     val colors = AppTheme.colors
     LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         items(photos, key = { it }) { uri ->
-            Box(modifier = Modifier.size(Sizes.souvenirPhoto)) {
+            Box(modifier = Modifier.size(Sizes.memoryPhoto)) {
                 AsyncImage(
                     model = uri,
                     contentDescription = null,
@@ -77,7 +77,7 @@ internal fun PhotosRow(
             item {
                 Box(
                     modifier = Modifier
-                        .size(Sizes.souvenirPhoto)
+                        .size(Sizes.memoryPhoto)
                         .clip(Shapes.medium)
                         .border(BorderWidth.focus, colors.accent, Shapes.medium)
                         .clickable(role = Role.Button, onClick = onAdd),

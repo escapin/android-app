@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.ui.theme.AppTheme
 
+/** Section title of the add pin form */
+
 @Composable
 internal fun SectionTitle(text: String) {
     Text(

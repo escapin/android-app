@@ -1,6 +1,7 @@
 package com.escapin.android.data.auth
 
 /** Sign-up errors that the UI can display */
+
 enum class SignUpError {
     EmailTaken,
     InvalidEmail,

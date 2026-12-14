@@ -12,6 +12,8 @@ import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Turns phone photos into JPEG files the backend accepts */
+
 private const val MAX_SIDE = 2048 // Same size as the backend keeps
 private const val JPEG_QUALITY = 85
 

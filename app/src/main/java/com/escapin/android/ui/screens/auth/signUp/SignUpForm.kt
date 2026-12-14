@@ -6,18 +6,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,9 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.escapin.android.R
 import com.escapin.android.data.auth.SignUpError
@@ -40,11 +31,7 @@ import com.escapin.android.data.auth.UsernameStatus
 import com.escapin.android.data.auth.concernsFirstStep
 import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.components.AppButtonSize
-import com.escapin.android.ui.components.AppCheckbox
-import com.escapin.android.ui.components.AppChip
-import com.escapin.android.ui.components.AppChipVariant
-import com.escapin.android.ui.components.AppTextField
-import com.escapin.android.ui.screens.auth.NarrowWidthFraction
+import com.escapin.android.ui.screens.auth.components.NarrowWidthFraction
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
@@ -57,7 +44,6 @@ private const val PasswordMaxLength = 128
 
 private val EmailPattern = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$")
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignUpForm(
     onSignUp: (SignUpRequest) -> Unit,
@@ -177,114 +163,37 @@ fun SignUpForm(
                 Spacer(Modifier.height(Spacing.m))
 
                 if (step) {
-                    AppTextField(
-                        value = username,
-                        onValueChange = changeUsername,
-                        label = stringResource(R.string.sign_up_username_label),
-                        isError = effectiveStatus == UsernameStatus.Taken,
-                        errorMessage = stringResource(R.string.sign_up_username_taken),
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.None,
-                            keyboardType = KeyboardType.Ascii,
-                            imeAction = ImeAction.Done,
-                        ),
-                        keyboardActions = KeyboardActions(onDone = { submit() }),
-                    )
-
-                    UsernameStatusText(
+                    SignUpUsernameStep(
+                        username = username,
+                        onUsernameChange = changeUsername,
                         status = effectiveStatus,
-                        modifier = Modifier.padding(start = Spacing.m, top = Spacing.xs),
+                        suggestions = suggestions,
+                        onDone = submit,
+                        firstName = firstName,
+                        onFirstNameChange = { firstName = it.take(MaxNameLength) },
+                        lastName = lastName,
+                        onLastNameChange = { lastName = it.take(MaxNameLength) },
                     )
-
-                    if (suggestions.isNotEmpty()) {
-                        Spacer(Modifier.height(Spacing.xxs))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-                        ) {
-                            suggestions.forEach { suggestion ->
-                                AppChip(
-                                    text = suggestion,
-                                    variant = AppChipVariant.Choice,
-                                    selected = suggestion == username,
-                                    onClick = { changeUsername(suggestion) },
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(Spacing.m))
-
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        AppTextField(
-                            value = firstName,
-                            onValueChange = { firstName = it.take(MaxNameLength) },
-                            label = stringResource(R.string.sign_up_first_name_label),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Words,
-                                imeAction = ImeAction.Next,
-                            ),
-                        )
-
-                        AppTextField(
-                            value = lastName,
-                            onValueChange = { lastName = it.take(MaxNameLength) },
-                            label = stringResource(R.string.sign_up_last_name_label),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Words,
-                                imeAction = ImeAction.Next,
-                            ),
-                        )
-                    }
 
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        AppTextField(
-                            value = email,
-                            onValueChange = {
-                                email = it
-                                onClearError()
-                            },
-                            label = stringResource(R.string.auth_email_label),
-                            isError = emailErrorRes != null,
-                            errorMessage = emailErrorRes?.let { stringResource(it) },
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Email,
-                                imeAction = ImeAction.Next,
-                            ),
-                        )
-
-                        AppTextField(
-                            value = password,
-                            onValueChange = {
-                                password = it.take(PasswordMaxLength)
-                                onClearError()
-                            },
-                            label = stringResource(R.string.auth_password_label),
-                            isPassword = true,
-                            isError = passwordErrorRes != null,
-                            errorMessage = passwordErrorRes?.let { stringResource(it) },
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { goToUsername() }),
-                        )
-                    }
-
-                    Spacer(Modifier.height(Spacing.xs))
-
-                    AppCheckbox(
-                        checked = termsAccepted,
-                        onCheckedChange = { termsAccepted = it },
-                        label = stringResource(R.string.sign_up_terms),
-                        labelSize = typography.labelSmall,
-                        modifier = Modifier.padding(top = Spacing.s),
-                    )
-
-                    AppCheckbox(
-                        checked = newsLetter,
-                        onCheckedChange = { newsLetter = it },
-                        label = stringResource(R.string.sign_up_newsletter),
-                        labelSize = typography.labelSmall,
-                        modifier = Modifier.padding(top = Spacing.s),
+                    SignUpCredentialsStep(
+                        email = email,
+                        onEmailChange = {
+                            email = it
+                            onClearError()
+                        },
+                        emailError = emailErrorRes?.let { stringResource(it) },
+                        password = password,
+                        onPasswordChange = {
+                            password = it.take(PasswordMaxLength)
+                            onClearError()
+                        },
+                        passwordError = passwordErrorRes?.let { stringResource(it) },
+                        onDone = goToUsername,
+                        termsAccepted = termsAccepted,
+                        onTermsChange = { termsAccepted = it },
+                        newsletter = newsLetter,
+                        onNewsletterChange = { newsLetter = it },
                     )
                 }
             }
@@ -315,38 +224,6 @@ fun SignUpForm(
 
         Spacer(Modifier.height(Spacing.m))
     }
-}
-
-@Composable
-private fun UsernameStatusText(status: UsernameStatus, modifier: Modifier = Modifier) {
-    val colors = AppTheme.colors
-
-    val (text, color) = when (status) {
-        UsernameStatus.Checking -> stringResource(R.string.sign_up_username_checking) to colors.textSecondary
-        UsernameStatus.Available -> stringResource(R.string.sign_up_username_available) to colors.success
-        else -> return
-    }
-
-    Text(
-        text = text,
-        modifier = modifier,
-        style = AppTheme.typography.bodySmall,
-        color = color,
-    )
-}
-
-@StringRes
-private fun SignUpError.messageRes(): Int = when (this) {
-    SignUpError.EmailTaken -> R.string.sign_up_error_email_taken
-    SignUpError.InvalidEmail -> R.string.sign_up_error_email_invalid
-    SignUpError.InvalidPassword -> R.string.sign_up_error_password_invalid
-    SignUpError.CompromisedPassword -> R.string.sign_up_error_password_compromised
-    SignUpError.UsernameTaken -> R.string.sign_up_username_taken
-    SignUpError.RateLimited -> R.string.sign_up_error_rate_limited
-    SignUpError.Network -> R.string.sign_up_error_network
-    SignUpError.Server -> R.string.sign_up_error_server
-    SignUpError.AccountCreatedLoginFailed -> R.string.sign_up_error_login_failed
-    SignUpError.Unknown -> R.string.sign_up_error_unknown
 }
 
 @Preview(showBackground = true, name = "SignUp - Step 1")

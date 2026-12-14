@@ -1,7 +1,5 @@
 package com.escapin.android.ui.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -61,7 +59,6 @@ data class AppColors(
     val github: Color,
     val pinMine: Color,
     val pinFriends: Color,
-    val pinCustom: Color,
 )
 
 // For dark mode later: add another AppColors object
@@ -92,22 +89,6 @@ val LightAppColors = AppColors(
     google = listOf(Palette.GoogleBlue, Palette.GoogleGreen, Palette.GoogleYellow, Palette.GoogleRed, Palette.GoogleBlue),
     pinMine = Palette.Yellow400,
     pinFriends = Palette.Green600,
-    pinCustom = Palette.Sky500,
 )
 
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }
-
-// Lets native Material components (ripple, cursor, selection) use our colors
-internal fun AppColors.toMaterial(): ColorScheme = lightColorScheme(
-    primary = primary,
-    onPrimary = onPrimary,
-    secondary = accent,
-    onSecondary = onAccent,
-    background = background,
-    onBackground = ink,
-    surface = background,
-    onSurface = ink,
-    onSurfaceVariant = textSecondary,
-    outline = border,
-    error = error,
-)

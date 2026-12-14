@@ -43,7 +43,6 @@ private const val SelectedScale = 1.3f
 fun PinType.pinColor(): Color = when (this) {
     PinType.Mine -> AppTheme.colors.pinMine
     PinType.Friends -> AppTheme.colors.pinFriends
-    PinType.Custom -> AppTheme.colors.pinCustom
 }
 
 @Composable
@@ -93,7 +92,6 @@ fun MapPinMarker(
 private fun PinType.pinDrawable(): Int = when (this) {
     PinType.Mine -> R.drawable.ic_pin_mine
     PinType.Friends -> R.drawable.ic_pin_friends
-    PinType.Custom -> R.drawable.ic_pin_custom
 }
 
 @Preview(showBackground = true, name = "Pins")

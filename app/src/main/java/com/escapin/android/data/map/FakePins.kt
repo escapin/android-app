@@ -1,5 +1,7 @@
 package com.escapin.android.data.map
 
+/** Fake pins for previews */
+
 object FakePins {
     val all: List<MapPin> = listOf(
         MapPin(
@@ -64,10 +66,10 @@ object FakePins {
             place = "Vieux pont",
             latitude = 50.4083,
             longitude = 4.4457,
-            type = PinType.Custom,
+            type = PinType.Friends,
             photoCount = 1,
             timeAgo = "Il y a 2 sem.",
-            authorName = "Tamara Andorine",
+            authorName = "Carine Lecomte",
         ),
     )
 }

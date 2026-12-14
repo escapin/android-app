@@ -4,6 +4,8 @@ import android.content.Context
 import com.escapin.android.R
 import com.escapin.android.data.pin.PinError
 
+/** User message for each pin error */
+
 fun PinError.message(context: Context): String = when (this) {
     PinError.Network -> context.getString(R.string.pin_error_network)
     PinError.RateLimited -> context.getString(R.string.pin_error_rate_limited)

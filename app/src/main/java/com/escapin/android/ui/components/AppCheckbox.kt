@@ -20,6 +20,7 @@ import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
 /** Checkbox with a label */
+
 @Composable
 fun AppCheckbox(
     checked: Boolean,
