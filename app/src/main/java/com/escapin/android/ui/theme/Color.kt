@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** App colors: raw palette, named roles and the light theme mapping */
+/** App colors: raw palette, named roles and the light and dark theme mappings */
 
 // private so no screen or component can use Palette values directly
 private object Palette {
@@ -30,6 +30,24 @@ private object Palette {
     val GoogleRed    = Color(0xFFEA4335)
     val GoogleYellow = Color(0xFFFBBC05)
     val GoogleGreen  = Color(0xFF34A853)
+
+    // Dark theme
+    val Pink300   = Color(0xFFFF6FA4)
+    val Wine950   = Color(0xFF3D0020)
+    val Yellow300 = Color(0xFFFFD24D)
+    val Brown950  = Color(0xFF2E1F00)
+    val Indigo800 = Color(0xFF2B2C5E)
+    val Indigo200 = Color(0xFFC3CAFF)
+    val Night950  = Color(0xFF17122C)
+    val Night900  = Color(0xFF1C1634)
+    val Night850  = Color(0xFF211A3B)
+    val Night800  = Color(0xFF2A2347)
+    val Night700  = Color(0xFF3D3560)
+    val Night600  = Color(0xFF7D7499)
+    val Lilac50   = Color(0xFFF5F0FF)
+    val Lilac300  = Color(0xFFB1A8CC)
+    val Red400    = Color(0xFFF87171)
+    val Green400  = Color(0xFF5CC46A)
 }
 
 @Immutable
@@ -61,7 +79,6 @@ data class AppColors(
     val pinFriends: Color,
 )
 
-// For dark mode later: add another AppColors object
 val LightAppColors = AppColors(
     primary = Palette.Pink500,
     onPrimary = Palette.White,
@@ -88,6 +105,36 @@ val LightAppColors = AppColors(
     // Order of a sweepGradient (starts on the right, clockwise): blue, green, yellow, red, blue
     google = listOf(Palette.GoogleBlue, Palette.GoogleGreen, Palette.GoogleYellow, Palette.GoogleRed, Palette.GoogleBlue),
     pinMine = Palette.Yellow400,
+    pinFriends = Palette.Green600,
+)
+
+// Roles from the design table, the other ones are darker versions of the light theme
+val DarkAppColors = AppColors(
+    primary = Palette.Pink300,
+    onPrimary = Palette.Wine950,
+    accent = Palette.Yellow300,
+    onAccent = Palette.Brown950,
+    background = Palette.Night850,
+    backgroundWarm = Palette.Night950,
+    ink = Palette.Lilac50,
+    textSecondary = Palette.Lilac300,
+    surface = Palette.Night850,
+    secondaryContainer = Palette.Indigo800,
+    onSecondaryContainer = Palette.Indigo200,
+    navBar = Palette.Night900,
+    containerWarm = Palette.Night800,
+    border = Palette.Night700,
+    borderWarm = Palette.Night800,
+    divider = Palette.Night800,
+    disabled = Palette.Night800,
+    onDisabled = Palette.Night600,
+    error = Palette.Red400,
+    success = Palette.Green400,
+    facebook = Palette.Facebook,
+    github = Palette.GitHub,
+    google = listOf(Palette.GoogleBlue, Palette.GoogleGreen, Palette.GoogleYellow, Palette.GoogleRed, Palette.GoogleBlue),
+    pinMine = Palette.Yellow300,
+    // The map stays light, so friend pins keep their light theme green
     pinFriends = Palette.Green600,
 )
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark version of drawable/bg_auth_map.xml, same shapes with the dark theme colors -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="240dp"
+    android:viewportWidth="360"
+    android:viewportHeight="240">
+    <path android:fillColor="#211A3B" android:pathData="M0,0h360v240h-360z" />
+    <path android:fillColor="#22363A" android:pathData="M0,0L95,0L62,140L0,175Z" />
+    <path android:fillColor="#2A2347" android:pathData="M125,15h65v55h-65z" />
+    <path android:fillColor="#2A2347" android:pathData="M220,8h55v40h-55z" />
+    <path android:fillColor="#2A2347" android:pathData="M298,62h62v70h-62z" />
+    <path android:fillColor="#2A2347" android:pathData="M112,108h62v62h-62z" />
+    <path android:fillColor="#2A2347" android:pathData="M205,140h68v60h-68z" />
+    <path android:fillColor="#1E3550" android:pathData="M360,165C318,178 298,220 306,240L360,240Z" />
+    <path
+        android:pathData="M102,0L62,240M0,96L360,40M198,0L238,240M288,0L330,240"
+        android:strokeWidth="9"
+        android:strokeColor="#3D3560" />
+</vector>
