@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 /** State and logic of the friends page */
@@ -69,6 +70,13 @@ class FriendsViewModel(private val repository: FriendsRepository) : ViewModel() 
         _state.update { it.copy(loading = true, loadError = null) }
 
         viewModelScope.launch {
+            // Lists of the last connection right away, also shown offline
+            if (!_state.value.loaded) {
+                repository.cachedLists()?.let { cached ->
+                    _state.update { it.copy(loaded = true, friends = cached.friends, requests = cached.requests) }
+                }
+            }
+
             when (val result = repository.load()) {
                 is FriendsResult.Success -> {
                     lastLoadAt = System.currentTimeMillis()
@@ -78,9 +86,13 @@ class FriendsViewModel(private val repository: FriendsRepository) : ViewModel() 
                 }
                 is FriendsResult.Failed -> {
                     _state.update { it.copy(loading = false, loadError = result.error) }
-                    if (result.error == FriendsError.SessionExpired) sessionExpired()
-                    // Lists already shown: keep them and only show a message
-                    else if (_state.value.loaded) message(errorMessage(result.error))
+                    when {
+                        result.error == FriendsError.SessionExpired -> sessionExpired()
+                        // Offline with lists shown: the offline banner already says it
+                        result.error == FriendsError.Network && _state.value.loaded -> Unit
+                        // Lists already shown: keep them and only show a message
+                        _state.value.loaded -> message(errorMessage(result.error))
+                    }
                 }
             }
         }
@@ -202,7 +214,10 @@ class FriendsViewModel(private val repository: FriendsRepository) : ViewModel() 
             val error = call()
             finish(id)
             when (error) {
-                null -> _state.update(apply)
+                null -> {
+                    val updated = _state.updateAndGet(apply)
+                    repository.saveLists(updated.friends, updated.requests)
+                }
                 FriendsError.NotFound -> {
                     message(R.string.friends_error_gone)
                     load()

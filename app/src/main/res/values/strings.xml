@@ -37,6 +37,9 @@
     <string name="nav_friends">Amis</string>
     <string name="nav_profile">Profil</string>
 
+    <!-- Offline banner -->
+    <string name="offline_banner">Hors ligne · données de ta dernière connexion</string>
+
     <!-- Memory detail page -->
     <string name="memory_back">Retour</string>
     <string name="memory_favorite_add">Ajouter aux favoris</string>

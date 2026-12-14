@@ -1,5 +1,8 @@
 package com.escapin.android.data.memory
 
+import com.escapin.android.data.local.PinDao
+import com.escapin.android.data.local.load
+import com.escapin.android.data.local.save
 import com.escapin.android.data.model.Memory
 import com.escapin.android.data.network.ApiError
 import com.escapin.android.data.network.ApiResult
@@ -25,13 +28,19 @@ enum class MemoryError {
 }
 
 /** Memory data from the backend, no route reads one pin so the list is loaded and searched */
-class MemoryRepository(private val api: MemoryApi) {
+class MemoryRepository(private val api: MemoryApi, private val cache: PinDao) {
 
-    /** My memories, newest first */
+    /** My memories, newest first, saved in the local database */
     suspend fun load(): MemoryResult = when (val response = api.myPins()) {
-        is ApiResult.Success -> MemoryResult.Success(response.value.map { it.toMemory() })
+        is ApiResult.Success -> {
+            cache.save(mine = true, response.value)
+            MemoryResult.Success(response.value.map { it.toMemory() })
+        }
         is ApiResult.Failure -> MemoryResult.Failed(response.error.toMemoryError())
     }
+
+    /** Memories of the last successful load, empty if none was saved */
+    suspend fun cached(): List<Memory> = cache.load(mine = true).map { it.toMemory() }
 }
 
 /** Backend pin to [Memory]: first photo is the cover, missing place or description become empty */

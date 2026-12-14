@@ -48,16 +48,20 @@ class PinViewModel(private val repository: PinRepository) : ViewModel() {
     fun load() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
+            // Pins of the last connection right away, so the map is not empty while loading or offline
+            if (_state.value.pins.isEmpty()) {
+                val cached = repository.cachedPins()
+                if (cached.isNotEmpty()) _state.update { it.copy(pins = cached) }
+            }
+
             when (val outcome = repository.loadPins()) {
                 is LoadPinsOutcome.Success -> _state.update { it.copy(pins = outcome.pins) }
-                is LoadPinsOutcome.Failure -> _events.send(
-                    if (outcome.error == PinError.SessionExpired) {
-                        PinEvent.SessionExpired
-
-                    } else {
-                        PinEvent.LoadFailed(outcome.error)
-                    },
-                )
+                is LoadPinsOutcome.Failure -> when {
+                    outcome.error == PinError.SessionExpired -> _events.send(PinEvent.SessionExpired)
+                    // Offline with saved pins shown: the offline banner already says it
+                    outcome.error == PinError.Network && _state.value.pins.isNotEmpty() -> Unit
+                    else -> _events.send(PinEvent.LoadFailed(outcome.error))
+                }
             }
         }
     }

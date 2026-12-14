@@ -1,5 +1,6 @@
 package com.escapin.android.data.pin
 
+import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.network.ApiResult
 import com.escapin.android.data.network.apiCall
 import io.ktor.client.HttpClient
