@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.rememberAsyncImagePainter
 
 import com.escapin.android.R
 import com.escapin.android.data.model.Ami
@@ -53,8 +54,10 @@ internal fun DemandeCard(
     onRefuser: () -> Unit,
     onAccepter: () -> Unit,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = AppTheme.colors
+    val amisEnCommun = demande.amisEnCommun
 
     Column(
         modifier = modifier
@@ -64,11 +67,11 @@ internal fun DemandeCard(
             .padding(Spacing.m),
     ) {
         Row(
+            modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppAvatar(name = demande.nom, seed = demande.id)
-
+            AvatarAmi(nom = demande.nom, seed = demande.id, url = demande.avatar)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = demande.nom,
@@ -79,7 +82,11 @@ internal fun DemandeCard(
                 )
 
                 Text(
-                    text = stringResource(R.string.amis_mutual_friends, "@${demande.pseudo}", demande.amisEnCommun),
+                    text = if (amisEnCommun != null) {
+                        stringResource(R.string.amis_mutual_friends, "@${demande.pseudo}", amisEnCommun)
+                    } else {
+                        "@${demande.pseudo}"
+                    },
                     style = AppTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,
@@ -124,7 +131,11 @@ internal fun AmiRow(
     val colors = AppTheme.colors
     val activite = ami.activite
     val sousTitre = if (activite != null) {
-        stringResource(R.string.amis_activity, activite.texte, ancienneteTexte(anciennete(activite.quand, maintenant)))
+        stringResource(
+            R.string.amis_activity,
+            stringResource(R.string.amis_activity_pinned, activite.texte),
+            ancienneteTexte(anciennete(activite.quand, maintenant)),
+        )
     } else {
         "@${ami.pseudo}"
     }
@@ -137,8 +148,7 @@ internal fun AmiRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppAvatar(name = ami.nom, seed = ami.id)
-
+        AvatarAmi(nom = ami.nom, seed = ami.id, url = ami.avatar)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = ami.nom,
@@ -182,6 +192,15 @@ internal fun AmiRow(
     }
 }
 
+/** Avatar d'une ligne : la photo si [url] est fournie, sinon les initiales de [nom]. */
+@Composable
+internal fun AvatarAmi(nom: String, seed: String, url: String?, modifier: Modifier = Modifier) {
+    // Un if, et pas un `?.let { }`, pour que le Painter soit null quand il n'y a pas de photo.
+    val photo = if (url != null) rememberAsyncImagePainter(url) else null
+    AppAvatar(name = nom, seed = seed, image = photo, modifier = modifier)
+}
+
+/** Petit titre de section (« Récemment actifs », « Demandes reçues »). */
 @Composable
 internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(

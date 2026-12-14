@@ -46,9 +46,10 @@ class ProfilTest {
 
     @Test
     fun pseudo_valid() {
-        assertTrue(pseudoValide("Tamara.Andorine"))
-        assertTrue(pseudoValide("jules_surf-34"))
-        assertTrue(pseudoValide("Inès"))
+        assertTrue(pseudoValide("tamara.andorine"))
+        assertTrue(pseudoValide("jules_surf34"))
+        assertTrue(pseudoValide("abc"))
+        assertTrue(pseudoValide("a".repeat(30)))
     }
 
     @Test
@@ -57,6 +58,10 @@ class ProfilTest {
         assertFalse(pseudoValide("Tamara Andorine")) // espace
         assertFalse(pseudoValide("tamara@"))         // caractère interdit
         assertFalse(pseudoValide("a".repeat(31)))    // trop long
+        // Règles du back : ni majuscule, ni accent, ni tiret.
+        assertFalse(pseudoValide("Tamara.Andorine"))
+        assertFalse(pseudoValide("inès"))
+        assertFalse(pseudoValide("jules-surf"))
     }
 
     // ─── emailValide ───

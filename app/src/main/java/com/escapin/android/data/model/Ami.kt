@@ -6,6 +6,7 @@ data class Ami(
     val id: String,
     val nom: String,
     val pseudo: String,
+    val avatar: String? = null,
     val activite: ActiviteAmi? = null,
 )
 
@@ -16,15 +17,45 @@ data class ActiviteAmi(
     val photo: String? = null,
 )
 
+
+/** A received friend request, waiting for an answer */
 data class DemandeAmi(
     val id: String,
     val nom: String,
     val pseudo: String,
-    val amisEnCommun: Int,
+    val avatar: String? = null,
+    val amisEnCommun: Int? = null,
 )
 
 /** When a request is accepted, the person becomes a friend with no activity yet */
-fun DemandeAmi.enAmi(): Ami = Ami(id = id, nom = nom, pseudo = pseudo)
+fun DemandeAmi.enAmi(): Ami = Ami(id = id, nom = nom, pseudo = pseudo, avatar = avatar)
+
+/** Un utilisateur trouvé par la recherche de pseudo (`GET /users/search`). */
+data class UtilisateurTrouve(
+    val id: String,
+    val nom: String,
+    val pseudo: String,
+    val avatar: String? = null,
+)
+
+/**
+ * Le profil d'un autre utilisateur (`GET /users/{pseudo}`), affiché quand on ouvre un ami.
+ *
+ * Le back en donne moins que pour son propre profil : ni email, ni ville, ni chiffres.
+ * Correspondance : [prenom] = `name`, [nom] = `surname`, [avatar] = `avatarMediaId`,
+ * [banniere] = `bannerMediaId` (des URL valables 1 h).
+ */
+data class ProfilPublic(
+    val pseudo: String,
+    val prenom: String = "",
+    val nom: String = "",
+    val avatar: String? = null,
+    val banniere: String? = null,
+) {
+    /** « Lina Bernard », ou le pseudo si la personne n'a rempli ni prénom ni nom. */
+    val nomComplet: String
+        get() = listOf(prenom, nom).filter { it.isNotBlank() }.joinToString(" ").ifBlank { pseudo }
+}
 
 // Fake data for previews and demo
 
@@ -40,7 +71,7 @@ val AmisExemple = listOf(
         nom = "Lina",
         pseudo = "lina.b",
         activite = ActiviteAmi(
-            texte = "a épinglé Calanque d’En-Vau",
+            texte = "Calanque d’En-Vau",
             quand = maintenant - 2 * HEURE,
             photo = "https://picsum.photos/seed/envau/200/200",
         ),
@@ -50,7 +81,7 @@ val AmisExemple = listOf(
         nom = "Tom",
         pseudo = "tom.rando",
         activite = ActiviteAmi(
-            texte = "a ajouté 6 photos à Lisbonne",
+            texte = "Lisbonne",
             quand = maintenant - 30 * HEURE,
             photo = "https://picsum.photos/seed/lisbonne/200/200",
         ),
@@ -60,7 +91,7 @@ val AmisExemple = listOf(
         nom = "Sarah",
         pseudo = "sarah.k",
         activite = ActiviteAmi(
-            texte = "a épinglé Lac de Braies",
+            texte = "Lac de Braies",
             quand = maintenant - 3 * JOUR,
             photo = "https://picsum.photos/seed/braies/200/200",
         ),

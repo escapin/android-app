@@ -12,12 +12,11 @@ import javax.crypto.spec.GCMParameterSpec
 import androidx.core.content.edit
 
 /** Stores the access and refresh tokens encrypted with an Android Keystore key */
-
-class TokenStore(context: Context) {
+class TokenStore(context: Context) : StockageTokens {
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun save(tokens: TokenDto) {
+    override fun save(tokens: TokenDto) {
         prefs.edit {
             putString(KEY_ACCESS, encrypt(tokens.accessToken))
                 .putString(KEY_REFRESH, encrypt(tokens.refreshToken))
@@ -25,19 +24,18 @@ class TokenStore(context: Context) {
         }
     }
 
-    fun accessToken(): String? = read(KEY_ACCESS)
+    override fun accessToken(): String? = read(KEY_ACCESS)
 
-    fun refreshToken(): String? = read(KEY_REFRESH)
+    override fun refreshToken(): String? = read(KEY_REFRESH)
 
-    fun isAccessTokenExpired(): Boolean {
-        return System.currentTimeMillis() >= prefs.getLong(KEY_EXPIRES_AT, 0L) - 30_000
-    }
+    override fun isAccessTokenExpired(): Boolean =
+        System.currentTimeMillis() >= prefs.getLong(KEY_EXPIRES_AT, 0L) - 30_000
 
     fun hasSession(): Boolean {
         return refreshToken() != null
     }
 
-    fun clear() {
+    override fun clear() {
         prefs.edit { clear() }
     }
 

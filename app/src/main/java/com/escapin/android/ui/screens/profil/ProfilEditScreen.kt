@@ -62,6 +62,8 @@ fun ProfilEditScreen(
     onSave: (Profil) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    enregistrement: Boolean = false,
+    erreur: String? = null,
 ) {
     val colors = AppTheme.colors
 
@@ -223,6 +225,14 @@ fun ProfilEditScreen(
 
             Spacer(Modifier.height(Spacing.s))
 
+            if (erreur != null) {
+                Text(
+                    text = erreur,
+                    style = AppTheme.typography.bodySmall,
+                    color = colors.error,
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -251,6 +261,7 @@ fun ProfilEditScreen(
                     },
                     variant = AppButtonVariant.Primary,
                     enabled = !pseudoInvalide && !emailInvalide,
+                    loading = enregistrement,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -276,6 +287,19 @@ fun ProfilEditScreen(
 private fun ProfilEditScreenPreview() {
     AppTheme {
         ProfilEditScreen(profil = ProfilExemple, onSave = {}, onCancel = {})
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true, name = "Save refused by the backend")
+@Composable
+private fun ProfilEditScreenEchecPreview() {
+    AppTheme {
+        ProfilEditScreen(
+            profil = ProfilExemple,
+            onSave = {},
+            onCancel = {},
+            erreur = "Ce pseudo est déjà pris.",
+        )
     }
 }
 

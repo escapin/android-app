@@ -31,9 +31,8 @@ internal fun ligneIdentite(pseudo: String, ville: String): String {
 }
 
 // Must match the backend rules
-internal fun pseudoValide(pseudo: String): Boolean {
-    return Regex("^[\\p{L}0-9._-]{3,30}$").matches(pseudo)
-}
+internal fun pseudoValide(pseudo: String): Boolean =
+    Regex("^[a-z0-9_.]{3,30}$").matches(pseudo)
 
 // Kept simple on purpose, the backend does the real check
 internal fun emailValide(email: String): Boolean {

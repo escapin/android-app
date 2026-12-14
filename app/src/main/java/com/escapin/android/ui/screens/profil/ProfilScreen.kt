@@ -78,10 +78,12 @@ fun ProfilScreen(
                         color = colors.textSecondary,
                     )
                 }
-
                 StatsCard(nbPins = profil.nbPins, nbPays = profil.pays.size, nbAmis = profil.nbAmis)
-
-                if (profil.pays.isNotEmpty()) PaysChips(pays = profil.pays)
+                if (profil.pays.isNotEmpty()) {
+                    PaysChips(pays = profil.pays)
+                } else {
+                    EmptyText(text = stringResource(R.string.profil_countries_empty))
+                }
 
                 Text(
                     text = stringResource(R.string.profil_trips),

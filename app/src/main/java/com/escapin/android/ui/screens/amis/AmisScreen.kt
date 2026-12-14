@@ -37,6 +37,7 @@ import com.escapin.android.data.model.Ami
 import com.escapin.android.data.model.AmisExemple
 import com.escapin.android.data.model.DemandeAmi
 import com.escapin.android.data.model.DemandesExemple
+import com.escapin.android.data.model.UtilisateurTrouve
 import com.escapin.android.ui.components.AppSearchBar
 import com.escapin.android.ui.components.AppSegmentedControl
 import com.escapin.android.ui.theme.AppTheme
@@ -48,6 +49,8 @@ import com.escapin.android.ui.theme.Spacing
 
 enum class AmisOnglet { MesAmis, Demandes }
 
+
+/** Friends page: pseudo search, "my friends" and "requests" tabs */
 @Composable
 fun AmisScreen(
     amis: List<Ami>,
@@ -60,6 +63,12 @@ fun AmisScreen(
     ongletInitial: AmisOnglet = AmisOnglet.MesAmis,
     onAmiClick: (Ami) -> Unit = {},
     maintenant: Long = System.currentTimeMillis(),
+    etatRecherche: EtatRecherche = EtatRecherche.Inactive,
+    onRechercheChange: (String) -> Unit = {},
+    demandesEnvoyees: Set<String> = emptySet(),
+    enCours: Set<String> = emptySet(),
+    onEnvoyerDemande: (UtilisateurTrouve) -> Unit = {},
+    onUtilisateurClick: (pseudo: String) -> Unit = {},
 ) {
     var onglet by rememberSaveable { mutableStateOf(ongletInitial) }
     var recherche by rememberSaveable { mutableStateOf("") }
@@ -71,6 +80,7 @@ fun AmisScreen(
         if (pseudo.isNotEmpty()) {
             onAjouterAmi(pseudo)
             recherche = ""
+            onRechercheChange("")
         }
     }
 
@@ -85,7 +95,10 @@ fun AmisScreen(
             Spacer(Modifier.height(Spacing.l))
             AppSearchBar(
                 value = recherche,
-                onValueChange = { recherche = it },
+                onValueChange = {
+                    recherche = it
+                    onRechercheChange(it)
+                },
                 placeholder = stringResource(R.string.amis_search_placeholder),
                 onSubmit = envoyerDemande,
                 imeAction = ImeAction.Send,
@@ -94,6 +107,22 @@ fun AmisScreen(
                 },
             )
         }
+        // Un pseudo est tapé : ses résultats remplacent les onglets.
+        if (etatRecherche != EtatRecherche.Inactive) {
+            item { Spacer(Modifier.height(Spacing.m)) }
+            rechercheItems(
+                etat = etatRecherche,
+                amis = amis,
+                demandes = demandes,
+                demandesEnvoyees = demandesEnvoyees,
+                enCours = enCours,
+                onAjouter = onEnvoyerDemande,
+                onAccepter = onAccepterDemande,
+                onClick = { onUtilisateurClick(it.pseudo) },
+            )
+            return@LazyColumn
+        }
+
         item {
             Spacer(Modifier.height(Spacing.m))
             AppSegmentedControl(
@@ -120,6 +149,7 @@ fun AmisScreen(
                 demandes = demandes,
                 onAjouter = onAccepterDemande,
                 onSupprimer = onRefuserDemande,
+                onClick = { onUtilisateurClick(it.pseudo) },
             )
         }
     }
