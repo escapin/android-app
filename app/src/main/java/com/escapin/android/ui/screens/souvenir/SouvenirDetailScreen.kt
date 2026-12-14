@@ -1,7 +1,5 @@
 package com.escapin.android.ui.screens.souvenir
 
-import android.content.Context
-import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,16 +49,8 @@ import com.escapin.android.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-/**
- * Page détail d'un souvenir (maquette « Souvenir ») : grande photo, titre, lieu, date, personnes
- * présentes, description, galerie et boutons Modifier / Partager.
- *
- * Comme [com.escapin.android.ui.screens.auth.SignInScreen], l'écran ne fait qu'afficher [souvenir] :
- * chargement, favori, navigation et partage sont remontés via les callbacks.
- *
- * La barre du bas n'est pas dedans : elle est commune à plusieurs écrans et se place dans le
- * `Scaffold` qui entoure celui-ci (voir MainActivity).
- */
+/** Souvenir detail screen: photo, title, place, date, people, description, gallery and buttons */
+
 @Composable
 fun SouvenirDetailScreen(
     souvenir: Souvenir,
@@ -73,7 +63,6 @@ fun SouvenirDetailScreen(
 ) {
     val colors = AppTheme.colors
 
-    // Box = éléments empilés : photo, puis feuille crème, puis boutons ronds par-dessus.
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -82,16 +71,14 @@ fun SouvenirDetailScreen(
     ) {
         AsyncImage(
             model = souvenir.couverture,
-            contentDescription = null, // photo décorative : le titre dit déjà de quoi il s'agit
+            contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(Sizes.souvenirCover)
-                // Visible pendant le chargement de la photo (et dans la Preview).
                 .background(colors.containerWarm),
         )
 
-        // Feuille crème : commence Radius.l avant la fin de la photo pour la chevaucher.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -111,11 +98,10 @@ fun SouvenirDetailScreen(
             SouvenirActions(onEdit = onEdit, onShare = onShare)
         }
 
-        // Dernier dans la Box = dessiné au-dessus de la photo.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                // L'app est edge-to-edge : sans ça, les boutons passent sous l'heure et la batterie.
+                // App is edge-to-edge, so buttons must stay below the status bar
                 .statusBarsPadding()
                 .padding(Spacing.m),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -126,6 +112,7 @@ fun SouvenirDetailScreen(
                 onClick = onBack,
                 tint = colors.ink,
             )
+
             RoundIconButton(
                 icon = if (souvenir.favori) R.drawable.ic_heart_filled else R.drawable.ic_heart,
                 contentDescription = stringResource(
@@ -138,9 +125,6 @@ fun SouvenirDetailScreen(
     }
 }
 
-// ─── Sections de la page ────────────────────────────────────
-
-/** Titre, lieu, chips (date, personnes) et description. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SouvenirInfos(souvenir: Souvenir) {
@@ -166,6 +150,7 @@ private fun SouvenirInfos(souvenir: Souvenir) {
                 modifier = Modifier.size(Sizes.iconS),
                 tint = colors.primary,
             )
+
             Text(
                 text = souvenir.lieu,
                 style = typography.bodyMedium,
@@ -175,12 +160,12 @@ private fun SouvenirInfos(souvenir: Souvenir) {
 
         Spacer(Modifier.height(Spacing.s))
 
-        // FlowRow : les chips passent à la ligne s'il n'y a plus de place.
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             AppChip(text = formatDateSouvenir(souvenir.date), variant = AppChipVariant.Info)
+
             if (souvenir.avecQui.isNotEmpty()) {
                 AppChip(
                     text = stringResource(R.string.souvenir_with, souvenir.avecQui.joinToString(", ")),
@@ -199,10 +184,8 @@ private fun SouvenirInfos(souvenir: Souvenir) {
     }
 }
 
-/** Ligne de photos qui défile horizontalement. */
 @Composable
 private fun SouvenirGalerie(photos: List<String>, onPhotoClick: (String) -> Unit) {
-    // LazyRow ne dessine que les photos visibles : rapide même avec 50 photos.
     LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         items(photos) { url ->
             AsyncImage(
@@ -219,7 +202,6 @@ private fun SouvenirGalerie(photos: List<String>, onPhotoClick: (String) -> Unit
     }
 }
 
-/** Boutons « Modifier » et « Partager », de même largeur. */
 @Composable
 private fun SouvenirActions(onEdit: () -> Unit, onShare: () -> Unit) {
     Row(
@@ -233,6 +215,7 @@ private fun SouvenirActions(onEdit: () -> Unit, onShare: () -> Unit) {
             leadingIcon = painterResource(R.drawable.ic_pencil),
             modifier = Modifier.weight(1f),
         )
+
         AppButton(
             text = stringResource(R.string.souvenir_share),
             onClick = onShare,
@@ -243,7 +226,6 @@ private fun SouvenirActions(onEdit: () -> Unit, onShare: () -> Unit) {
     }
 }
 
-/** Bouton rond blanc posé sur la photo (retour, favori). Aussi utilisé par SouvenirEditScreen. */
 @Composable
 internal fun RoundIconButton(
     @DrawableRes icon: Int,
@@ -269,36 +251,16 @@ internal fun RoundIconButton(
     }
 }
 
-// ─── Logique pure (testée dans SouvenirDateTest) ────────────
-
-/**
- * `2026-08-12` → `12 août 2026`. Rend la chaîne telle quelle si elle n'est pas au format ISO,
- * plutôt que de faire planter l'écran.
- *
- * SimpleDateFormat plutôt que java.time : java.time demande Android 8 (API 26) et l'app
- * démarre à l'API 24.
- */
+// SimpleDateFormat instead of java.time because the app supports API 24
 internal fun formatDateSouvenir(isoDate: String): String {
     val date = try {
         SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }.parse(isoDate)
     } catch (e: java.text.ParseException) {
         null
     } ?: return isoDate
+
     return SimpleDateFormat("d MMMM yyyy", Locale.FRENCH).format(date)
 }
-
-/** Ouvre la liste des applis de partage d'Android (Messages, WhatsApp…) avec le souvenir. */
-fun partagerSouvenir(context: Context, souvenir: Souvenir) {
-    val texte = context.getString(R.string.souvenir_share_text, souvenir.titre, souvenir.lieu)
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, texte)
-    }
-    context.startActivity(Intent.createChooser(intent, context.getString(R.string.souvenir_share)))
-}
-
-// ─── Previews ───────────────────────────────────────────────
-// Les photos viennent d'Internet : la Preview affiche des rectangles crème à leur place.
 
 @Preview(showBackground = true, showSystemUi = true, name = "Souvenir")
 @Composable
@@ -314,7 +276,7 @@ private fun SouvenirDetailScreenPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Pas favori, sans photos ni amis")
+@Preview(showBackground = true, name = "Not a favourite, with no photos or friends")
 @Composable
 private fun SouvenirDetailScreenMinimalPreview() {
     AppTheme {

@@ -10,9 +10,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
-/**
- * Transforms network responses into success or error for the code
- */
+/** Turns network responses into ApiResult success or error values */
 
 sealed interface ApiResult<out T> {
     data class Success<T>(val value: T) : ApiResult<T>
@@ -20,7 +18,6 @@ sealed interface ApiResult<out T> {
 }
 
 sealed interface ApiError {
-    /** HTTP error response */
     data class Http(
         val status: Int,
         val code: String?,
@@ -34,11 +31,9 @@ sealed interface ApiError {
     data object Unknown : ApiError
 }
 
-/** Error about a field in a response */
 @Serializable
 data class FieldError(val field: String, val code: String, val message: String)
 
-/** JSON structure for an HTTP error */
 @Serializable
 internal data class ProblemDto(
     val status: Int = 0,
@@ -68,6 +63,7 @@ internal suspend inline fun <reified T> apiCall(block: () -> HttpResponse): ApiR
         val response = block()
         return if (response.status.isSuccess()) {
             ApiResult.Success(response.body<T>())
+
         } else {
             ApiResult.Failure(response.toHttpError())
         }

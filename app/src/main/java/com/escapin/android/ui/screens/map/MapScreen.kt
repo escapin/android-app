@@ -100,26 +100,25 @@ import org.maplibre.compose.util.DpPadding
 import org.maplibre.spatialk.geojson.BoundingBox
 import org.maplibre.spatialk.geojson.Position
 
-private const val MAP_STYLE_ASSET = "map_style.json" // Map style asset path
-private const val DEFAULT_LATITUDE = 50.0 // Default view latitude (Europe)
-private const val DEFAULT_LONGITUDE = 10.0 // Default view longitude (Europe)
-private const val DEFAULT_ZOOM = 3.5 // Default view zoom level
-private const val START_ZOOM = 14.0 // Zoom when starting on the user location
-private const val START_LOCATION_WAIT_MS = 3_000L // Max wait for the user location at startup
-private const val START_PINS_WAIT_MS = 5_000L // Max wait for the pins at startup
-private const val START_MAX_SPAN_DEG = 10.0 // Max spread of own pins to frame them at startup
-private const val PITCH_3D = 55.0 // Camera tilt angle in 3D mode
-private const val ZOOM_3D_MIN = 16.0 // Minimum zoom when enabling 3D mode
-private const val ZOOM_LOCATE_MIN = 16.0 // Minimum zoom when centering on user location
-private const val NORTH_TOLERANCE_DEG = 0.5 // Bearing tolerance before showing north button
-private const val SAME_SPOT_DEG = 0.0005 // Threshold for nearly identical pin coordinates
-private const val SAME_SPOT_ZOOM = 17.5 // Zoom target when pins share the same spot
-private const val LOCATE_TIMEOUT_MS = 10_000L // Timeout waiting for initial user location
-private val Building3DColor = Color(0xFFEBD3BC) // Extruded building fill color
+/** Main map screen: map, pins, clusters, search, filters and camera controls */
 
-/**
- * Main map screen
- */
+private const val MAP_STYLE_ASSET = "map_style.json"
+private const val DEFAULT_LATITUDE = 50.0
+private const val DEFAULT_LONGITUDE = 10.0
+private const val DEFAULT_ZOOM = 3.5
+private const val START_ZOOM = 14.0
+private const val START_LOCATION_WAIT_MS = 3_000L
+private const val START_PINS_WAIT_MS = 5_000L
+private const val START_MAX_SPAN_DEG = 10.0 // Max spread of own pins to frame them at startup
+private const val PITCH_3D = 55.0
+private const val ZOOM_3D_MIN = 16.0
+private const val ZOOM_LOCATE_MIN = 16.0
+private const val NORTH_TOLERANCE_DEG = 0.5
+private const val SAME_SPOT_DEG = 0.0005 // Pins closer than this count as the same spot
+private const val SAME_SPOT_ZOOM = 17.5
+private const val LOCATE_TIMEOUT_MS = 10_000L
+private val Building3DColor = Color(0xFFEBD3BC)
+
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
@@ -254,6 +253,7 @@ fun MapScreen(
                     zoom = SAME_SPOT_ZOOM,
                 ),
             )
+
         } else {
             mapState.animateCameraToBounds(
                 boundingBox = BoundingBox(west = west, south = south, east = east, north = north),
@@ -280,6 +280,7 @@ fun MapScreen(
                         pitch = PITCH_3D,
                         zoom = max(mapState.cameraPosition.zoom, ZOOM_3D_MIN),
                     )
+
                 } else {
                     CameraUpdate(pitch = 0.0)
                 },
@@ -312,6 +313,7 @@ fun MapScreen(
     LaunchedEffect(pendingLocate, userLocation.hasPermission) {
         if (pendingLocate && userLocation.hasPermission && userLocation.position == null) {
             delay(LOCATE_TIMEOUT_MS.milliseconds)
+
             if (pendingLocate && userLocation.position == null) {
                 pendingLocate = false
                 Toast.makeText(context, R.string.map_location_unavailable, Toast.LENGTH_LONG).show()
@@ -329,9 +331,11 @@ fun MapScreen(
             withTimeoutOrNull(START_LOCATION_WAIT_MS.milliseconds) {
                 snapshotFlow { userLocation.position }.filterNotNull().first()
             }
+
         } else {
             null
         }
+
         // Do not override a map the user already moved while waiting
         if (mapState.cameraPosition.center != startCenter) return@LaunchedEffect
 
@@ -339,12 +343,16 @@ fun MapScreen(
             mapState.animateCamera(CameraUpdate(center = position, zoom = START_ZOOM))
             return@LaunchedEffect
         }
+
         val mine = withTimeoutOrNull(START_PINS_WAIT_MS.milliseconds) {
             snapshotFlow { currentPins.filter { it.type == PinType.Mine } }.first { it.isNotEmpty() }
         } ?: return@LaunchedEffect
+
         if (mapState.cameraPosition.center != startCenter) return@LaunchedEffect
+
         val lonSpan = mine.maxOf { it.longitude } - mine.minOf { it.longitude }
         val latSpan = mine.maxOf { it.latitude } - mine.minOf { it.latitude }
+
         if (lonSpan < START_MAX_SPAN_DEG && latSpan < START_MAX_SPAN_DEG) frameOnPins(mine)
     }
 
@@ -352,6 +360,7 @@ fun MapScreen(
         if (isSearching) {
             query = ""
             focusManager.clearFocus()
+
         } else {
             selectedPinId = null
         }
@@ -462,11 +471,13 @@ fun MapScreen(
                         searchResults.firstOrNull()?.let(::openPinFromSearch) ?: focusManager.clearFocus()
                     },
                 )
+
                 if (isSearching) {
                     MapSearchResults(
                         results = searchResults,
                         onPinClick = ::openPinFromSearch,
                     )
+
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         PinType.entries.forEach { type ->
@@ -488,7 +499,6 @@ fun MapScreen(
                 }
             }
 
-            // Full width keeps the control column aligned to the end edge
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -522,6 +532,7 @@ fun MapScreen(
                             )
                         }
                     }
+
                     MapControl(
                         contentDescription = stringResource(
                             if (is3d) R.string.map_control_3d_off else R.string.map_control_3d_on,
@@ -535,6 +546,7 @@ fun MapScreen(
                             modifier = Modifier.size(Sizes.iconL),
                         )
                     }
+
                     MapControl(
                         contentDescription = stringResource(R.string.map_control_fit),
                         onClick = ::fitAllPins,
@@ -545,6 +557,7 @@ fun MapScreen(
                             modifier = Modifier.size(Sizes.iconL),
                         )
                     }
+
                     MapControl(
                         contentDescription = stringResource(R.string.map_control_locate),
                         onClick = ::locate,
@@ -555,13 +568,16 @@ fun MapScreen(
                             modifier = Modifier.size(Sizes.iconL),
                         )
                     }
+
                     Spacer(Modifier.height(Spacing.xs))
+
                     AppFab(
                         icon = painterResource(R.drawable.ic_add),
                         contentDescription = stringResource(R.string.map_add_pin),
                         onClick = { showAddSheet = true },
                     )
                 }
+
                 AnimatedVisibility(
                     visible = selectedPin != null,
                     enter = slideInVertically { it } + fadeIn(),

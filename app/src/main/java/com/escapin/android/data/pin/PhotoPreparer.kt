@@ -15,10 +15,7 @@ import kotlinx.coroutines.withContext
 private const val MAX_SIDE = 2048 // Same size as the backend keeps
 private const val JPEG_QUALITY = 85
 
-/**
- * Converts a photo of the phone into an upright, reduced JPEG
- * (the backend only accepts JPEG/PNG, 10 MB and 30 megapixels max)
- */
+/** Converts a phone photo into an upright, reduced JPEG that the backend accepts */
 class PhotoPreparer(context: Context) {
     private val resolver = context.applicationContext.contentResolver
 

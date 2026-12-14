@@ -7,9 +7,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * Runs the requests that need an access token, and refreshes it when it has expired
- */
+/** Runs requests that need an access token and refreshes it once it has expired */
+
 class SessionManager(
     private val api: AuthApi,
     private val tokenStore: TokenStore,

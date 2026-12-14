@@ -53,6 +53,7 @@ internal fun PinLocationPreview(
     onMove: () -> Unit,
 ) {
     val colors = AppTheme.colors
+
     if (LocalInspectionMode.current) {
         Box(
             modifier = Modifier
@@ -63,6 +64,7 @@ internal fun PinLocationPreview(
         )
         return
     }
+
     val context = LocalContext.current
     val styleJson = remember {
         context.assets.open(MAP_STYLE_ASSET).bufferedReader().use { it.readText() }
@@ -75,7 +77,6 @@ internal fun PinLocationPreview(
         ),
     ) {}
 
-    // The following is a research position
     LaunchedEffect(latitude, longitude) {
         mapState.animateCamera(CameraUpdate(center = Position(longitude = longitude, latitude = latitude)))
     }

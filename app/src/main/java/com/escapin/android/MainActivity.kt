@@ -32,6 +32,8 @@ import com.escapin.android.ui.screens.pin.AddPinScreen
 import com.escapin.android.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
+/** Single activity that shows the auth, map and add-pin screens and handles the GitHub return link. */
+
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
     private val pinViewModel: PinViewModel by viewModels { PinViewModel.Factory }
@@ -39,6 +41,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         val tokenStore = (application as EscapinApp).tokenStore
         setContent {
             val scope = rememberCoroutineScope()
@@ -80,6 +83,7 @@ class MainActivity : ComponentActivity() {
                             toast(getString(R.string.sign_up_success, event.username))
                             signedIn = true
                         }
+
                         AuthEvent.SignedIn -> {
                             toast(getString(R.string.sign_in_success))
                             signedIn = true
@@ -128,11 +132,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        // Pas au premier lancement : seulement si Android a recréé l'activité depuis le lien de retour.
+        // Only on a fresh start: a recreated activity must not replay the same link
         if (savedInstanceState == null) handleGitHubRedirect(intent)
     }
 
-    // singleTask : le retour escapin://auth/github arrive ici quand l'activité existe déjà.
+    // singleTask: the escapin://auth/github return lands here when the activity already exists
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleGitHubRedirect(intent)
@@ -140,7 +144,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handleGitHubRedirect(intent: Intent?) {
         val result = GitHubAuth.handleRedirect(intent?.data) ?: return
-        intent?.data = null // le code est à usage unique : ne jamais le rejouer (rotation, retour…)
+        intent?.data = null // The code is single use: never replay it (rotation, back, etc)
 
         when (result) {
             is GitHubSignInResult.Code -> authViewModel.onGithubCode(result.code)
@@ -148,7 +152,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // TEMPORAIRE : affiche le résultat en Toast tant que Google n'est pas branché au backend.
+    // TEMPORARY: shows the result in a Toast until Google is wired to the backend.
     private suspend fun testGoogleSignIn() {
         val message = when (val result = signInWithGoogle(this, getString(R.string.google_web_client_id))) {
             is GoogleSignInResult.Success -> getString(R.string.auth_google_success, result.email)

@@ -41,9 +41,7 @@ data class AppNavItem(
 private val IndicatorWidth = 56.dp
 private val IndicatorHeight = 28.dp
 
-/**
- * Bottom navigation bar
- */
+/** Bottom navigation bar */
 @Composable
 fun AppNavBar(
     items: List<AppNavItem>,
@@ -63,6 +61,7 @@ fun AppNavBar(
                     .height(BorderWidth.thin)
                     .background(colors.borderWarm),
             )
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -110,7 +109,9 @@ private fun NavBarItem(
                 tint = if (selected) colors.onPrimary else colors.textSecondary,
             )
         }
+
         Spacer(Modifier.height(Spacing.xxs))
+
         Text(
             text = item.label,
             style = AppTheme.typography.labelSmall,

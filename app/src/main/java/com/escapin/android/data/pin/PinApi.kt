@@ -16,9 +16,7 @@ import io.ktor.http.HttpHeaders
 
 private const val UPLOAD_TIMEOUT_MS = 60_000L
 
-/**
- * Calls API requests for pins (all of them need an access token)
- */
+/** Calls the pin routes; all of them need an access token */
 class PinApi(private val client: HttpClient) {
     /** 200 + list of [PinDto] */
     suspend fun myPins(token: String): ApiResult<List<PinDto>> {

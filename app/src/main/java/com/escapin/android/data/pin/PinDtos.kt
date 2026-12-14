@@ -2,6 +2,8 @@ package com.escapin.android.data.pin
 
 import kotlinx.serialization.Serializable
 
+/** Request and response bodies of the pin routes */
+
 /** User as returned by the pin and friend routes */
 @Serializable
 data class FriendDto(
@@ -34,11 +36,7 @@ data class CreatePinBody(
     val visibility: String,
 )
 
-/** Response
- * POST /pins,
- * GET /me/pins
- * GET /me/friends/pins
- */
+/** Response of POST /pins, GET /me/pins and GET /me/friends/pins */
 @Serializable
 data class PinDto(
     val id: Long,

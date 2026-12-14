@@ -21,9 +21,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Pins of the map and state of the "new pin" screen
- */
+/** State and logic for loading map pins and saving a new pin */
+
 data class PinUiState(
     val pins: List<MapPin> = emptyList(),
     val saving: Boolean = false,
@@ -54,6 +53,7 @@ class PinViewModel(private val repository: PinRepository) : ViewModel() {
                 is LoadPinsOutcome.Failure -> _events.send(
                     if (outcome.error == PinError.SessionExpired) {
                         PinEvent.SessionExpired
+
                     } else {
                         PinEvent.LoadFailed(outcome.error)
                     },
@@ -64,7 +64,7 @@ class PinViewModel(private val repository: PinRepository) : ViewModel() {
 
     fun create(pin: NewPin) {
         if (_state.value.saving) return
-        loadJob?.cancel() // An older list must not overwrite the new pin
+        loadJob?.cancel() // An older list must not overwrite the new pin.
         _state.update { it.copy(saving = true, saveError = null) }
 
         saveJob = viewModelScope.launch {
@@ -86,7 +86,7 @@ class PinViewModel(private val repository: PinRepository) : ViewModel() {
         _state.update { it.copy(saveError = null) }
     }
 
-    /** Forgets everything, so another account never sees these pins */
+    /** Clears all state so another account never sees these pins */
     fun reset() {
         loadJob?.cancel()
         saveJob?.cancel()

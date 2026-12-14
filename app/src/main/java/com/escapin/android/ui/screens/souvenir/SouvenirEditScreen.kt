@@ -68,14 +68,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/**
- * Page « Modifier le souvenir » : même mise en page que [SouvenirDetailScreen] (photo en haut,
- * feuille crème), mais chaque information devient un champ modifiable.
- *
- * Les champs sont une copie de travail de [souvenir] : rien n'est modifié tant qu'on n'appuie pas
- * sur « Enregistrer », qui renvoie le souvenir modifié via [onSave]. « Annuler » et la flèche
- * retour appellent [onCancel] sans rien garder.
- */
+/** Edit souvenir screen: fields are a working copy, only saved when the user taps save */
+
 @Composable
 fun SouvenirEditScreen(
     souvenir: Souvenir,
@@ -86,8 +80,6 @@ fun SouvenirEditScreen(
     val colors = AppTheme.colors
     val typography = AppTheme.typography
 
-    // Copie de travail : un état par champ, initialisé avec les valeurs actuelles du souvenir.
-    // rememberSaveable garde la saisie si l'écran est recréé (rotation, mode sombre…).
     var titre by rememberSaveable { mutableStateOf(souvenir.titre) }
     var lieu by rememberSaveable { mutableStateOf(souvenir.lieu) }
     var date by rememberSaveable { mutableStateOf(souvenir.date) }
@@ -97,12 +89,9 @@ fun SouvenirEditScreen(
     var photos by remember { mutableStateOf(souvenir.photos) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    // Le titre est le seul champ obligatoire : vide, le champ passe en rouge et « Enregistrer »
-    // est désactivé.
+    // Title is the only required field
     val titreInvalide = titre.isBlank()
 
-    // Sélecteur de photos d'Android : ouvre la galerie et renvoie l'adresse (content://…) de
-    // l'image choisie, que Coil sait afficher.
     val choisirCouverture = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) couverture = uri.toString()
     }
@@ -115,7 +104,6 @@ fun SouvenirEditScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.backgroundWarm)
-            // Remonte le contenu au-dessus du clavier et des boutons système (comme SignInScreen).
             .imePadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState()),
@@ -130,7 +118,6 @@ fun SouvenirEditScreen(
                 .background(colors.containerWarm),
         )
 
-        // « Changer la photo », posé en bas à droite de la photo, au-dessus de la feuille crème.
         AppButton(
             text = stringResource(R.string.souvenir_change_cover),
             onClick = { choisirCouverture.launch(imagesSeulement) },
@@ -139,7 +126,10 @@ fun SouvenirEditScreen(
             leadingIcon = painterResource(R.drawable.ic_image),
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = Sizes.souvenirCover - Radius.l - Spacing.s - Sizes.buttonS, end = Spacing.m),
+                .padding(
+                    top = Sizes.souvenirCover - Radius.l - Spacing.s - Sizes.buttonS,
+                    end = Spacing.m
+                ),
         )
 
         Column(
@@ -209,6 +199,7 @@ fun SouvenirEditScreen(
                 style = typography.titleMedium,
                 color = colors.ink,
             )
+
             PhotosEditables(
                 photos = photos,
                 onAdd = { ajouterPhotos.launch(imagesSeulement) },
@@ -227,6 +218,7 @@ fun SouvenirEditScreen(
                     variant = AppButtonVariant.Secondary,
                     modifier = Modifier.weight(1f),
                 )
+
                 AppButton(
                     text = stringResource(R.string.souvenir_save),
                     onClick = {
@@ -249,7 +241,6 @@ fun SouvenirEditScreen(
             }
         }
 
-        // Flèche retour = Annuler.
         Box(
             modifier = Modifier
                 .statusBarsPadding()
@@ -276,12 +267,6 @@ fun SouvenirEditScreen(
     }
 }
 
-// ─── Éléments de la page ────────────────────────────────────
-
-/**
- * Champ « Date » : affiche la date en français et ouvre le calendrier au clic, au lieu
- * d'ouvrir le clavier.
- */
 @Composable
 internal fun DateField(isoDate: String, onClick: () -> Unit) {
     Box {
@@ -290,14 +275,15 @@ internal fun DateField(isoDate: String, onClick: () -> Unit) {
             onValueChange = {},
             label = stringResource(R.string.souvenir_field_date),
         )
-        // Calque transparent par-dessus le champ : il capte le clic avant le champ, donc le
-        // clavier ne s'ouvre jamais.
+
+        // Transparent layer on top catches the click so the keyboard never opens
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .clip(Shapes.medium)
                 .clickable(role = Role.Button, onClick = onClick),
         )
+
         Icon(
             painter = painterResource(R.drawable.ic_calendar),
             contentDescription = null,
@@ -310,7 +296,6 @@ internal fun DateField(isoDate: String, onClick: () -> Unit) {
     }
 }
 
-/** Calendrier Material 3 dans une boîte de dialogue. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SouvenirDatePicker(
@@ -342,7 +327,6 @@ internal fun SouvenirDatePicker(
     }
 }
 
-/** Galerie modifiable : chaque photo a une croix pour la retirer, la dernière case en ajoute. */
 @Composable
 private fun PhotosEditables(
     photos: List<String>,
@@ -363,6 +347,7 @@ private fun PhotosEditables(
                         .clip(Shapes.medium)
                         .background(colors.containerWarm),
                 )
+
                 Surface(
                     onClick = { onRemove(url) },
                     modifier = Modifier
@@ -404,33 +389,28 @@ private fun PhotosEditables(
     }
 }
 
-// ─── Logique pure (testée dans SouvenirEditTest) ────────────
+internal fun parseAvecQui(texte: String): List<String> {
+    return texte.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+}
 
-/** « Carine Lecomte, Jules , » → ["Carine Lecomte", "Jules"] : virgules, espaces et vides retirés. */
-internal fun parseAvecQui(texte: String): List<String> =
-    texte.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-
-// Le calendrier Material compte en millisecondes depuis 1970, à minuit UTC. On reste en UTC des
-// deux côtés pour ne pas décaler la date d'un jour selon le fuseau horaire du téléphone.
+// Calendar uses UTC midnight milliseconds, so stay in UTC to avoid a one-day shift
 private fun isoUtcFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
     timeZone = TimeZone.getTimeZone("UTC")
     isLenient = false
 }
 
-/** `2026-08-12` → millisecondes pour le calendrier ; `null` si la date est illisible. */
-internal fun isoDateToMillis(isoDate: String): Long? =
+internal fun isoDateToMillis(isoDate: String): Long? {
     try {
-        isoUtcFormat().parse(isoDate)?.time
-    } catch (e: ParseException) {
-        null
-    }
+        return isoUtcFormat().parse(isoDate)?.time
 
-/** Millisecondes du calendrier → `2026-08-12`. */
+    } catch (e: ParseException) {
+        return null
+    }
+}
+
 internal fun millisToIsoDate(millis: Long): String = isoUtcFormat().format(Date(millis))
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, showSystemUi = true, name = "Modifier le souvenir")
+@Preview(showBackground = true, showSystemUi = true, name = "Edit the souvenir")
 @Composable
 private fun SouvenirEditScreenPreview() {
     AppTheme {
@@ -438,7 +418,7 @@ private fun SouvenirEditScreenPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Titre vide (erreur)")
+@Preview(showBackground = true, name = "Empty title (error)")
 @Composable
 private fun SouvenirEditScreenErrorPreview() {
     AppTheme {

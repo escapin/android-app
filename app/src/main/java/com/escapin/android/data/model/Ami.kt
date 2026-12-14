@@ -1,11 +1,7 @@
 package com.escapin.android.data.model
 
-/**
- * Un ami de l'utilisateur, tel que la page Amis l'affiche.
- *
- * @param pseudo sans le « @ » (ex. `jules.surf`) : l'écran l'ajoute à l'affichage.
- * @param activite ce que l'ami a fait en dernier, ou `null` s'il n'a encore rien publié.
- */
+/** A friend as shown on the Friends page; [pseudo] has no @ prefix */
+
 data class Ami(
     val id: String,
     val nom: String,
@@ -13,21 +9,13 @@ data class Ami(
     val activite: ActiviteAmi? = null,
 )
 
-/**
- * Dernière activité d'un ami (ligne « a épinglé Calanque d'En-Vau · 2 h »).
- *
- * @param texte phrase déjà rédigée par le back (« a épinglé Calanque d'En-Vau »).
- * @param quand moment de l'activité en millisecondes depuis 1970 (`System.currentTimeMillis()`).
- *   L'écran le transforme en « 2 h », « hier », « 3 j ».
- * @param photo URL de la vignette affichée à droite, ou `null` s'il n'y en a pas.
- */
+/** Last activity of a friend; [quand] is epoch milliseconds */
 data class ActiviteAmi(
     val texte: String,
     val quand: Long,
     val photo: String? = null,
 )
 
-/** Une demande d'ami reçue, en attente d'une réponse. */
 data class DemandeAmi(
     val id: String,
     val nom: String,
@@ -35,15 +23,15 @@ data class DemandeAmi(
     val amisEnCommun: Int,
 )
 
-/** Quand on accepte une demande, la personne devient un ami (sans activité pour l'instant). */
+/** When a request is accepted, the person becomes a friend with no activity yet */
 fun DemandeAmi.enAmi(): Ami = Ami(id = id, nom = nom, pseudo = pseudo)
 
-// ─── Fausses données pour les Previews et la démo, en attendant le back ───
+// Fake data for previews and demo
 
 private const val HEURE = 60 * 60 * 1000L
 private const val JOUR = 24 * HEURE
 
-// Calculé au lancement : « 2 h » reste « 2 h » quel que soit le jour où on ouvre la démo.
+// Computed once at launch so relative times look the same on any day
 private val maintenant = System.currentTimeMillis()
 
 val AmisExemple = listOf(

@@ -2,6 +2,8 @@ package com.escapin.android.data.auth
 
 import java.text.Normalizer
 
+/** Sign-up form data, username status and username rules */
+
 data class SignUpRequest(
     val username: String,
     val email: String,
@@ -11,7 +13,7 @@ data class SignUpRequest(
     val newsletter: Boolean,
 )
 
-/** Verification status (is this ID already taken?) */
+/** Result of the username availability check */
 sealed interface UsernameStatus {
     data object Idle : UsernameStatus
 

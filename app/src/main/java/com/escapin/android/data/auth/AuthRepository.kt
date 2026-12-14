@@ -5,6 +5,8 @@ import com.escapin.android.data.network.ApiError
 import com.escapin.android.data.network.ApiResult
 import kotlinx.coroutines.CancellationException
 
+/** Sign-up, sign-in and GitHub login logic on top of the auth API and the token store */
+
 sealed interface SignUpOutcome {
     data class Success(val user: UserDto) : SignUpOutcome
     data class Failure(val error: SignUpError) : SignUpOutcome
@@ -26,16 +28,12 @@ class AuthRepository(
 
             is ApiResult.Failure -> {
                 val error = result.error
-                // 422 = Username reserved (admin, ...) or format not accepted
+                // 422 = username reserved or format not accepted
                 if (error is ApiError.Http && error.status == 422) UsernameStatus.Taken else UsernameStatus.Idle
             }
         }
 
-    /**
-     * 1. POST /users
-     * 2. POST /sessions (auto login)
-     * 3. stored tokens
-     */
+    /** Creates the account, logs in automatically and stores the tokens */
     suspend fun signUp(request: SignUpRequest): SignUpOutcome {
         val email = request.email.trim().lowercase()
 
@@ -72,22 +70,24 @@ class AuthRepository(
         return SignUpOutcome.Success(user)
     }
 
-    /** POST /sessions */
-    suspend fun signIn(email: String, password: String): SignInOutcome =
-        finishLogin(api.login(LoginBody(email.trim().lowercase(), password, deviceName())))
+    suspend fun signIn(email: String, password: String): SignInOutcome {
+        return finishLogin(api.login(LoginBody(email.trim().lowercase(), password, deviceName())))
+    }
 
-    /** POST /auth/github/exchange */
-    suspend fun signInWithGithubCode(code: String): SignInOutcome =
-        finishLogin(api.exchangeGithubCode(GithubExchangeBody(code, deviceName())))
+    suspend fun signInWithGithubCode(code: String): SignInOutcome {
+        return finishLogin(api.exchangeGithubCode(GithubExchangeBody(code, deviceName())))
+    }
 
     private fun finishLogin(result: ApiResult<TokenDto>): SignInOutcome {
         val tokens = when (result) {
             is ApiResult.Failure -> return SignInOutcome.Failure(result.error.toSignInError())
             is ApiResult.Success -> result.value
         }
+
         return try {
             tokenStore.save(tokens)
             SignInOutcome.Success
+
         } catch (_: Exception) {
             SignInOutcome.Failure(SignInError.Unknown)
         }
@@ -110,7 +110,7 @@ private fun ApiError.toSignUpError(): SignUpError = when (this) {
         code == "validation_failed" -> when (fields.firstOrNull()?.field) {
             "email" -> SignUpError.InvalidEmail
             "password" -> SignUpError.InvalidPassword
-            "pseudo" -> SignUpError.UsernameTaken // format refusé ou pseudo réservé
+            "pseudo" -> SignUpError.UsernameTaken // Format refused or reserved username
             else -> SignUpError.Unknown
         }
         else -> SignUpError.Unknown

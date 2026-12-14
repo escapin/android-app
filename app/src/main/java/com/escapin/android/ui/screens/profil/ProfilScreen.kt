@@ -35,16 +35,8 @@ import com.escapin.android.ui.theme.BorderWidth
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/**
- * Page Profil : bannière, avatar, nom, chiffres (pins / pays / amis), pays visités et la liste
- * « Mes voyages ».
- *
- * N'a pas d'état : elle affiche [profil] et signale les clics. Celui qui l'appelle ouvre la
- * modification ([onEdit]) et ouvre un voyage ([onVoyageClick]).
- *
- * @param onSettings bouton engrenage. Visuel seulement pour l'instant : par défaut il ne fait
- *   rien. Il suffira de passer une action ici quand la page Paramètres existera.
- */
+/** Profile screen: banner, avatar, stats, visited countries and trips list */
+
 @Composable
 fun ProfilScreen(
     profil: Profil,
@@ -56,7 +48,7 @@ fun ProfilScreen(
     val colors = AppTheme.colors
     val typography = AppTheme.typography
 
-    // Toute la page défile d'un bloc (en-tête compris) : la liste des voyages peut être longue.
+    // The whole page scrolls together, header included, because the trips list can be long
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -79,15 +71,18 @@ fun ProfilScreen(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+
                     Text(
                         text = ligneIdentite(profil.pseudo, profil.ville),
                         style = typography.bodySmall,
                         color = colors.textSecondary,
                     )
                 }
+
                 StatsCard(nbPins = profil.nbPins, nbPays = profil.pays.size, nbAmis = profil.nbAmis)
-                // Pas de rangée vide quand l'utilisateur n'a encore visité aucun pays.
+
                 if (profil.pays.isNotEmpty()) PaysChips(pays = profil.pays)
+
                 Text(
                     text = stringResource(R.string.profil_trips),
                     style = typography.labelLarge,
@@ -104,9 +99,9 @@ fun ProfilScreen(
                 )
             }
         }
+
         itemsIndexed(profil.voyages, key = { _, voyage -> voyage.id }) { index, voyage ->
             Column(modifier = Modifier.padding(horizontal = Spacing.screen)) {
-                // Trait entre deux voyages, pas au-dessus du premier.
                 if (index > 0) HorizontalDivider(thickness = BorderWidth.thin, color = colors.divider)
                 VoyageRow(voyage = voyage, onClick = { onVoyageClick(voyage) })
             }
@@ -116,16 +111,11 @@ fun ProfilScreen(
     }
 }
 
-/**
- * Bannière + engrenage + avatar à cheval sur le bas de la bannière + « Modifier le profil ».
- * Même principe que la page Souvenir : tout est posé dans une Box, décalé depuis le haut.
- */
 @Composable
 private fun ProfilEntete(profil: Profil, onEdit: () -> Unit, onSettings: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth()) {
         ProfilBanniere(url = profil.banniere)
 
-        // Engrenage en haut à droite, sous la barre d'état.
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -140,7 +130,7 @@ private fun ProfilEntete(profil: Profil, onEdit: () -> Unit, onSettings: () -> U
             )
         }
 
-        // Le centre de l'avatar tombe pile sur le bas de la bannière.
+        // Avatar center sits exactly on the bottom edge of the banner
         ProfilAvatar(
             nom = profil.nomComplet,
             seed = profil.id,
@@ -161,9 +151,7 @@ private fun ProfilEntete(profil: Profil, onEdit: () -> Unit, onSettings: () -> U
     }
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, showSystemUi = true, name = "Profil")
+@Preview(showBackground = true, showSystemUi = true, name = "Profile")
 @Composable
 private fun ProfilScreenPreview() {
     AppTheme {
@@ -171,7 +159,7 @@ private fun ProfilScreenPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true, name = "Profil tout neuf (rien de rempli)")
+@Preview(showBackground = true, showSystemUi = true, name = "Empty profile")
 @Composable
 private fun ProfilScreenVidePreview() {
     AppTheme {

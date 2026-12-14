@@ -11,9 +11,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import androidx.core.content.edit
 
-/**
- * Stocks encrypted access + refresh tokens on the phone
- */
+/** Stores the access and refresh tokens encrypted with an Android Keystore key */
+
 class TokenStore(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -30,10 +29,13 @@ class TokenStore(context: Context) {
 
     fun refreshToken(): String? = read(KEY_REFRESH)
 
-    fun isAccessTokenExpired(): Boolean =
-        System.currentTimeMillis() >= prefs.getLong(KEY_EXPIRES_AT, 0L) - 30_000
+    fun isAccessTokenExpired(): Boolean {
+        return System.currentTimeMillis() >= prefs.getLong(KEY_EXPIRES_AT, 0L) - 30_000
+    }
 
-    fun hasSession(): Boolean = refreshToken() != null
+    fun hasSession(): Boolean {
+        return refreshToken() != null
+    }
 
     fun clear() {
         prefs.edit { clear() }

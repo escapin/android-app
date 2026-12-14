@@ -37,7 +37,9 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-// Toggle and main button width in the mockups (~60% of the screen).
+/** Shared pieces of the auth screen: header, divider and social buttons */
+
+// Toggle and main button width in the mockups (about 60% of the screen).
 internal const val NarrowWidthFraction = 0.6f
 
 @Composable
@@ -57,11 +59,13 @@ internal fun AuthHeader(modifier: Modifier = Modifier) {
                 .alpha(0.7f),
             contentScale = ContentScale.Crop,
         )
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to background)),
         )
+
         Image(
             painter = painterResource(R.drawable.logo_escapin),
             contentDescription = stringResource(R.string.app_name),

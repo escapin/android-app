@@ -11,9 +11,7 @@ import com.escapin.android.data.auth.AuthRepository
 import com.escapin.android.data.auth.TokenStore
 import com.escapin.android.data.network.ApiClient
 
-/**
- * For object sharing (HTTP client, TokenStore, AuthRepository)
- */
+/** Application class that holds shared objects: HTTP client, TokenStore and repositories */
 
 class EscapinApp : Application() {
     val httpClient by lazy { ApiClient.create(BuildConfig.API_BASE_URL) }

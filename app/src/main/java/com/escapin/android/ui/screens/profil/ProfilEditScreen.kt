@@ -54,15 +54,8 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/**
- * Page « Modifier le profil » : même haut de page que [ProfilScreen] (bannière, avatar), puis un
- * champ par information modifiable : pseudo, prénom, nom, email, ville. La bannière et la photo
- * se changent avec le sélecteur de photos d'Android.
- *
- * Comme pour le souvenir, les champs sont une copie de travail de [profil] : rien n'est gardé
- * tant qu'on n'appuie pas sur « Enregistrer », qui renvoie le profil modifié via [onSave].
- * « Annuler » et la flèche retour appellent [onCancel].
- */
+/** Edit profile screen: fields are a working copy, only saved when the user taps save */
+
 @Composable
 fun ProfilEditScreen(
     profil: Profil,
@@ -72,8 +65,6 @@ fun ProfilEditScreen(
 ) {
     val colors = AppTheme.colors
 
-    // Copie de travail : un état par champ. rememberSaveable garde la saisie si l'écran est
-    // recréé (rotation, mode sombre…).
     var pseudo by rememberSaveable { mutableStateOf(profil.pseudo) }
     var prenom by rememberSaveable { mutableStateOf(profil.prenom) }
     var nom by rememberSaveable { mutableStateOf(profil.nom) }
@@ -82,13 +73,12 @@ fun ProfilEditScreen(
     var avatar by rememberSaveable { mutableStateOf(profil.avatar) }
     var banniere by rememberSaveable { mutableStateOf(profil.banniere) }
 
-    // Le « @ » tapé par habitude est retiré, comme dans la recherche de la page Amis.
+    // Strip a leading @ that users type out of habit
     val pseudoNettoye = normaliserPseudo(pseudo)
     val pseudoInvalide = !pseudoValide(pseudoNettoye)
     val emailInvalide = !emailValide(email.trim())
 
-    // Sélecteur de photos d'Android : renvoie l'adresse (content://…) de l'image choisie, que
-    // Coil sait afficher. null si l'utilisateur ferme le sélecteur sans choisir.
+    // uri is null when the user closes the picker without choosing
     val choisirAvatar = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) avatar = uri.toString()
     }
@@ -101,14 +91,12 @@ fun ProfilEditScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.backgroundWarm)
-            // Remonte le contenu au-dessus du clavier et des boutons système.
             .imePadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState()),
     ) {
         ProfilBanniere(url = banniere)
 
-        // « Changer la bannière », en bas à droite de la bannière.
         AppButton(
             text = stringResource(R.string.profil_change_banner),
             onClick = { choisirBanniere.launch(imagesSeulement) },
@@ -120,8 +108,7 @@ fun ProfilEditScreen(
                 .padding(top = Sizes.profilBanner - Spacing.s - Sizes.buttonS, end = Spacing.screen),
         )
 
-        // Avatar cliquable, avec un petit appareil photo en bas à droite pour montrer qu'on peut
-        // le changer. Les initiales suivent la saisie du prénom et du nom.
+        // Initials follow the first and last name being typed
         Box(
             modifier = Modifier.padding(start = Spacing.screen, top = Sizes.profilBanner - Sizes.avatarXl / 2),
         ) {
@@ -133,6 +120,7 @@ fun ProfilEditScreen(
                     .clip(Shapes.circle)
                     .clickable(role = Role.Button, onClick = { choisirAvatar.launch(imagesSeulement) }),
             )
+
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -144,7 +132,7 @@ fun ProfilEditScreen(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(R.drawable.ic_camera),
-                        contentDescription = null, // le bouton « Changer la photo » à côté suffit
+                        contentDescription = null, // the change photo button next to it is enough
                         modifier = Modifier.size(Sizes.iconS),
                         tint = colors.onPrimary,
                     )
@@ -152,7 +140,6 @@ fun ProfilEditScreen(
             }
         }
 
-        // Même place que « Modifier le profil » sur la page Profil.
         AppButton(
             text = stringResource(R.string.profil_change_photo),
             onClick = { choisirAvatar.launch(imagesSeulement) },
@@ -246,6 +233,7 @@ fun ProfilEditScreen(
                     variant = AppButtonVariant.Secondary,
                     modifier = Modifier.weight(1f),
                 )
+
                 AppButton(
                     text = stringResource(R.string.profil_save),
                     onClick = {
@@ -268,7 +256,6 @@ fun ProfilEditScreen(
             }
         }
 
-        // Flèche retour = Annuler.
         Box(
             modifier = Modifier
                 .statusBarsPadding()
@@ -284,9 +271,7 @@ fun ProfilEditScreen(
     }
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, showSystemUi = true, name = "Modifier le profil")
+@Preview(showBackground = true, showSystemUi = true, name = "Edit profile")
 @Composable
 private fun ProfilEditScreenPreview() {
     AppTheme {
@@ -294,7 +279,7 @@ private fun ProfilEditScreenPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true, name = "Pseudo et email invalides")
+@Preview(showBackground = true, showSystemUi = true, name = "Invalid username and email address")
 @Composable
 private fun ProfilEditScreenErreursPreview() {
     AppTheme {

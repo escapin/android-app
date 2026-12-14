@@ -38,14 +38,13 @@ import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 import androidx.compose.ui.platform.LocalResources
 
+/** Card that shows a short preview of the selected pin */
+
 private val CardShape = RoundedCornerShape(20.dp)
 private val ThumbnailShape = RoundedCornerShape(12.dp)
 private val ThumbnailSize = 96.dp
 private val LikeTouchSize = 40.dp
 
-/**
- * Pin information card
- */
 @Composable
 fun PinPreviewCard(
     pin: MapPin,
@@ -98,6 +97,7 @@ fun PinPreviewCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
                 Text(
                     text = pin.place,
                     style = AppTheme.typography.bodySmall,
@@ -105,6 +105,7 @@ fun PinPreviewCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
                 Text(
                     text = stringResource(R.string.map_pin_meta, photos, pin.timeAgo),
                     style = AppTheme.typography.bodySmall,
@@ -112,11 +113,13 @@ fun PinPreviewCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
                     AppAvatar(name = pin.authorName, size = AppAvatarSize.Xs)
+
                     Text(
                         text = pin.authorName.substringBefore(' '),
                         style = AppTheme.typography.labelMedium,
@@ -124,6 +127,7 @@ fun PinPreviewCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+
                     Box(
                         modifier = Modifier
                             .size(LikeTouchSize)
@@ -158,11 +162,13 @@ private fun PinPreviewCardPreview() {
                 liked = true,
                 onLikeClick = {}
             )
+
             PinPreviewCard(
                 pin = FakePins.all[1],
                 liked = false,
                 onLikeClick = {}
             )
+
             PinPreviewCard(
                 pin = FakePins.all[3].copy(title = "Concert incroyable au Rockerill avec toute la bande"),
                 liked = false,

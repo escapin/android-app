@@ -16,7 +16,6 @@ enum class SignUpError {
     Unknown,
 }
 
-/** Error in step 1 */
 fun SignUpError.concernsFirstStep(): Boolean {
     return when (this) {
         SignUpError.EmailTaken,

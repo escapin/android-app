@@ -10,9 +10,7 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-/**
- * Ktor client (with JSON, timeouts and base URL)
- */
+/** Builds the Ktor client with JSON, timeouts and the base URL */
 
 object ApiClient {
     fun create(baseUrl: String): HttpClient = HttpClient(OkHttp) {

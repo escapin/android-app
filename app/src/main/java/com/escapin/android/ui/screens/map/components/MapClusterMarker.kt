@@ -30,14 +30,13 @@ import com.escapin.android.ui.theme.Elevation
 import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Spacing
 
+/** Map marker for a group of pins */
+
 private val ClusterSize = 44.dp
 private val RingWidth = 3.dp
 private const val MAX_DISPLAYED_COUNT = 99
 
-/**
- * Groups of pins on the map
- * @param type common category for grouped pines; `null` if they are in different categories
- */
+// type is null when the grouped pins have different categories
 @Composable
 fun MapClusterMarker(
     count: Int,
@@ -88,12 +87,14 @@ private fun MapClusterMarkerPreview() {
                 description = pluralStringResource(R.plurals.map_cluster_pins, 3, 3),
                 onClick = {},
             )
+
             MapClusterMarker(
                 count = 12,
                 type = PinType.Friends,
                 description = pluralStringResource(R.plurals.map_cluster_pins, 12, 12),
                 onClick = {},
             )
+
             MapClusterMarker(
                 count = 140,
                 type = null,

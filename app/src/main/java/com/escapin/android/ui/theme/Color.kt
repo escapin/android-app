@@ -6,9 +6,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// ─── 1. PALETTE ─────────────────────────────────────────────
-// Valeurs brutes, mêmes noms que les variables Figma.
-// private : aucun écran ou composant ne peut écrire Palette.Pink500.
+/** App colors: raw palette, named roles and the light theme mapping */
+
+// private so no screen or component can use Palette values directly
 private object Palette {
     val White     = Color(0xFFFFFFFF)
     val Pink500   = Color(0xFFD62A6E)
@@ -34,8 +34,6 @@ private object Palette {
     val GoogleGreen  = Color(0xFF34A853)
 }
 
-// ─── 2. RÔLES ───────────────────────────────────────────────
-// Ce que les composants utilisent. Le nom dit à quoi sert la couleur, pas sa teinte.
 @Immutable
 data class AppColors(
     val primary: Color,
@@ -66,8 +64,7 @@ data class AppColors(
     val pinCustom: Color,
 )
 
-// ─── 3. MAPPING rôle → palette ──────────────────────────────
-// Un futur dark mode = un deuxième objet DarkAppColors, rien d'autre à toucher.
+// For dark mode later: add another AppColors object
 val LightAppColors = AppColors(
     primary = Palette.Pink500,
     onPrimary = Palette.White,
@@ -90,26 +87,17 @@ val LightAppColors = AppColors(
     error = Palette.Red600,
     success = Palette.Green600,
     facebook = Palette.Facebook,
-    // Ordre d'un sweepGradient (départ à droite, sens horaire) : bleu, vert, jaune, rouge, bleu.
     github = Palette.GitHub,
+    // Order of a sweepGradient (starts on the right, clockwise): blue, green, yellow, red, blue
     google = listOf(Palette.GoogleBlue, Palette.GoogleGreen, Palette.GoogleYellow, Palette.GoogleRed, Palette.GoogleBlue),
     pinMine = Palette.Yellow400,
     pinFriends = Palette.Green600,
     pinCustom = Palette.Sky500,
 )
 
-// 1. Les différentes couleurs venant de figma, si on fait une version dark on rajoute des lignes. on les mets en private pour pas pouvoir les modifiers
-
-// 2. variables avec un nom de role pour que l'on puisse savoir que error récup la couleur rouge de la palette. les composants utiliseront que ces roles
-
-// 3. on crée une variables qui contient les valeurs de couleur pour le theme claire, si on veut faire plusieurs themes on devra créer d'autres qui prendront les valeurs de couleurs qu'elles ont besoin
-
-
-// ─── 4. ACCÈS ───────────────────────────────────────────────
-// Le "canal" par lequel AppTheme fournit les couleurs à tout l'arbre Compose.
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }
 
-// Pour que les composants Material natifs (ripple, curseur, sélection) prennent nos couleurs.
+// Lets native Material components (ripple, cursor, selection) use our colors
 internal fun AppColors.toMaterial(): ColorScheme = lightColorScheme(
     primary = primary,
     onPrimary = onPrimary,
@@ -123,5 +111,3 @@ internal fun AppColors.toMaterial(): ColorScheme = lightColorScheme(
     outline = border,
     error = error,
 )
-
-// 4. permet de si on ajoute des themes de juste faire des conditions (das le fichier Theme.kt) et de passer d'une theme bright a dark par exemple
