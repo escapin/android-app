@@ -7,10 +7,8 @@ import com.escapin.android.data.network.ApiResult
 /** Loads memories from the backend pins */
 
 sealed interface MemoryResult {
-    data class Success(val memory: Memory) : MemoryResult
-
-    /** The user has no memory yet, only when the latest one was asked */
-    data object None : MemoryResult
+    /** My memories, newest first, empty when the user has none yet */
+    data class Success(val memories: List<Memory>) : MemoryResult
 
     data class Failed(val error: MemoryError) : MemoryResult
 }
@@ -21,7 +19,7 @@ enum class MemoryError {
     Server,
     TooManyRequests,
     SessionExpired,
-    /** The memory is not in my pins anymore */
+    /** The opened memory is not in my pins anymore */
     NotFound,
     Unknown,
 }
@@ -30,22 +28,9 @@ enum class MemoryError {
 class MemoryRepository(private val api: MemoryApi) {
 
     /** My memories, newest first */
-    suspend fun myMemories(): ApiResult<List<Memory>> = when (val response = api.myPins()) {
-        is ApiResult.Success -> ApiResult.Success(response.value.map { it.toMemory() })
-        is ApiResult.Failure -> response
-    }
-
-    /** Memory [id], or the latest one when [id] is null */
-    suspend fun load(id: String?): MemoryResult {
-        val memories = when (val response = myMemories()) {
-            is ApiResult.Failure -> return MemoryResult.Failed(response.error.toMemoryError())
-            is ApiResult.Success -> response.value
-        }
-        if (id == null) {
-            return memories.firstOrNull()?.let { MemoryResult.Success(it) } ?: MemoryResult.None
-        }
-        return memories.firstOrNull { it.id == id }?.let { MemoryResult.Success(it) }
-            ?: MemoryResult.Failed(MemoryError.NotFound)
+    suspend fun load(): MemoryResult = when (val response = api.myPins()) {
+        is ApiResult.Success -> MemoryResult.Success(response.value.map { it.toMemory() })
+        is ApiResult.Failure -> MemoryResult.Failed(response.error.toMemoryError())
     }
 }
 

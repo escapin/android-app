@@ -1,6 +1,7 @@
 package com.escapin.android.data.profile
 
 import com.escapin.android.data.auth.UsernameAvailabilityDto
+import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.network.ApiResult
 import com.escapin.android.data.network.apiCall
 import io.ktor.client.HttpClient
@@ -55,6 +56,11 @@ class ProfileApi(private val client: HttpClient) {
     /** 200 + [MediaDto] with a fresh URL for a media id */
     suspend fun media(id: String): ApiResult<MediaDto> = apiCall {
         client.get("media/$id")
+    }
+
+    /** 200 + my pins, used for the pin and country counts */
+    suspend fun myPins(): ApiResult<List<PinDto>> = apiCall {
+        client.get("me/pins")
     }
 
     /** 200 + friends list, only the count is used */

@@ -47,6 +47,10 @@
     <string name="memory_share_text">%1$s, à %2$s : un souvenir partagé avec Escapin</string>
     <string name="memory_share_text_no_place">%1$s : un souvenir partagé avec Escapin</string>
 
+    <!-- Memories list -->
+    <string name="memory_list_title">Mes souvenirs</string>
+    <string name="memory_list_meta">%1$s · %2$s</string>
+
     <!-- Memory backend messages -->
     <string name="memory_empty">Tes souvenirs apparaîtront ici.</string>
     <string name="memory_error_not_found">Ce souvenir n\'existe plus.</string>
@@ -174,7 +178,6 @@
     <!-- Map filters -->
     <string name="map_filter_mine">Mes Pins</string>
     <string name="map_filter_friends">Amis</string>
-    <string name="map_filter_custom">Custom</string>
 
     <!-- Map control buttons -->
     <string name="map_control_north">Remettre le nord en haut</string>

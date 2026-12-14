@@ -14,24 +14,10 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** [SessionManager.authorized], utilisé par PinRepository qui passe le token lui-même. */
+/** [SessionManager.authorized], used by PinRepository which passes the token itself */
 class SessionManagerTest {
 
-    private class Tokens(var access: String? = "access-1", var refresh: String? = "refresh-1") : StockageTokens {
-        override fun accessToken() = access
-        override fun refreshToken() = refresh
-        override fun isAccessTokenExpired() = false
-        override fun save(tokens: TokenDto) {
-            access = tokens.accessToken
-            refresh = tokens.refreshToken
-        }
-        override fun clear() {
-            access = null
-            refresh = null
-        }
-    }
-
-    private fun session(tokens: Tokens, refreshOk: Boolean): SessionManager {
+    private fun session(tokens: InMemoryTokenStorage, refreshOk: Boolean): SessionManager {
         val engine = MockEngine {
             if (refreshOk) {
                 respond(
@@ -51,26 +37,26 @@ class SessionManagerTest {
 
     @Test
     fun rejectedToken_isRefreshedAndCallRetriedOnce() = runBlocking {
-        val tokensVus = mutableListOf<String>()
-        val resultat = session(Tokens(), refreshOk = true).authorized { token ->
-            tokensVus += token
+        val tokensSeen = mutableListOf<String>()
+        val result = session(InMemoryTokenStorage(), refreshOk = true).authorized { token ->
+            tokensSeen += token
             if (token == "access-1") ApiResult.Failure(ApiError.Http(401, null)) else ApiResult.Success("ok")
         }
-        assertEquals(ApiResult.Success("ok"), resultat)
-        assertEquals(listOf("access-1", "access-2"), tokensVus)
+        assertEquals(ApiResult.Success("ok"), result)
+        assertEquals(listOf("access-1", "access-2"), tokensSeen)
     }
 
     @Test
     fun refreshRefused_isSessionExpired() = runBlocking {
-        val tokens = Tokens()
-        val resultat = session(tokens, refreshOk = false).authorized<String> { ApiResult.Failure(ApiError.Http(401, null)) }
-        assertEquals(ApiResult.Failure(ApiError.Http(status = 401, code = "session_expired")), resultat)
+        val tokens = InMemoryTokenStorage()
+        val result = session(tokens, refreshOk = false).authorized<String> { ApiResult.Failure(ApiError.Http(401, null)) }
+        assertEquals(ApiResult.Failure(ApiError.Http(status = 401, code = "session_expired")), result)
         assertEquals(null, tokens.refresh)
     }
 
     @Test
     fun noSession_isSessionExpired() = runBlocking {
-        val resultat = session(Tokens(access = null, refresh = null), refreshOk = true).authorized { ApiResult.Success(1) }
-        assertEquals(ApiResult.Failure(ApiError.Http(status = 401, code = "session_expired")), resultat)
+        val result = session(InMemoryTokenStorage(access = null, refresh = null), refreshOk = true).authorized { ApiResult.Success(1) }
+        assertEquals(ApiResult.Failure(ApiError.Http(status = 401, code = "session_expired")), result)
     }
 }

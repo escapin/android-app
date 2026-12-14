@@ -52,10 +52,14 @@ import com.escapin.android.ui.theme.StatNumber
 
 @Composable
 internal fun ProfileBanner(url: String?, modifier: Modifier = Modifier) {
+    // Map illustration when there is no banner or it cannot load
+    val defaultBanner = painterResource(R.drawable.bg_auth_map)
     AsyncImage(
         model = url,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        error = defaultBanner,
+        fallback = defaultBanner,
         modifier = modifier
             .fillMaxWidth()
             .height(Sizes.profileBanner)

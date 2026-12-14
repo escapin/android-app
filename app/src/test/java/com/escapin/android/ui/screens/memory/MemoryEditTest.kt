@@ -1,21 +1,21 @@
-package com.escapin.android.ui.screens.souvenir
+package com.escapin.android.ui.screens.memory
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class SouvenirEditTest {
+class MemoryEditTest {
 
     @Test
-    fun avecQui_isSplitOnCommas() =
-        assertEquals(listOf("Carine Lecomte", "Jules"), parseAvecQui("Carine Lecomte, Jules"))
+    fun withWho_isSplitOnCommas() =
+        assertEquals(listOf("Carine Lecomte", "Jules"), parseWithWho("Carine Lecomte, Jules"))
 
     @Test
-    fun avecQui_ignoresSpacesAndEmptyNames() =
-        assertEquals(listOf("Carine", "Jules"), parseAvecQui("  Carine ,, Jules , "))
+    fun withWho_ignoresSpacesAndEmptyNames() =
+        assertEquals(listOf("Carine", "Jules"), parseWithWho("  Carine ,, Jules , "))
 
     @Test
-    fun avecQui_emptyText_givesEmptyList() = assertEquals(emptyList<String>(), parseAvecQui("   "))
+    fun withWho_emptyText_givesEmptyList() = assertEquals(emptyList<String>(), parseWithWho("   "))
 
     @Test
     fun date_roundTrip_keepsTheSameDay() =

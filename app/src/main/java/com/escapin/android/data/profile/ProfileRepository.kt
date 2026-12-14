@@ -1,10 +1,12 @@
 package com.escapin.android.data.profile
 
+import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.model.Profile
 import com.escapin.android.data.network.ApiError
 import com.escapin.android.data.network.ApiResult
 import com.escapin.android.ui.screens.profile.isValidEmail
 import com.escapin.android.ui.screens.profile.isValidUsername
+import java.util.Locale
 
 /** Loads and saves the profile of the signed-in user */
 
@@ -40,10 +42,16 @@ class ProfileRepository(
             is ApiResult.Failure -> return ProfileResult.Failed(response.error.toProfileError())
             is ApiResult.Success -> response.value
         }
-        // The friend count is a bonus, the page shows even if this call fails
+        // Friend and pin counts are a bonus, the page shows even if these calls fail
         val friendCount = (api.myFriends() as? ApiResult.Success)?.value?.size ?: 0
+        val pins = (api.myPins() as? ApiResult.Success)?.value.orEmpty()
 
-        return ProfileResult.Success(toProfile(dto, friendCount = friendCount))
+        return ProfileResult.Success(
+            toProfile(dto, friendCount = friendCount).copy(
+                pinCount = pins.size,
+                countries = visitedCountries(pins),
+            ),
+        )
     }
 
     /** Saves [after] compared to [before], stats are kept from [before] since PATCH does not return them */
@@ -136,9 +144,7 @@ class ProfileRepository(
         avatar = imageUrl(dto.avatarMediaId),
         banner = imageUrl(dto.bannerMediaId),
         friendCount = friendCount,
-        // No endpoint yet for pins, countries and trips
-        pinCount = 0,
-        countries = emptyList(),
+        // No endpoint yet for trips
         trips = emptyList(),
     )
 
@@ -161,6 +167,17 @@ internal fun changedText(before: Profile, after: Profile): UpdateProfileBody {
         homeCity = changed(before.city, after.city),
     )
 }
+
+/** Country names of my pins in French, the most visited first */
+internal fun visitedCountries(pins: List<PinDto>): List<String> = pins
+    .mapNotNull { pin -> pin.countryCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() } }
+    .groupingBy { it }
+    .eachCount()
+    .entries
+    .sortedByDescending { it.value }
+    .map { (code, _) ->
+        Locale("", code).getDisplayCountry(Locale.FRENCH).replaceFirstChar { it.titlecase(Locale.FRENCH) }
+    }
 
 /** Image picked on the phone, as opposed to the URL of the current image */
 internal fun isNewImage(address: String?): Boolean =

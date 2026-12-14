@@ -24,11 +24,12 @@ import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
-/** Memory page wired to the backend, read only until the backend can edit a pin */
+/** Memories list and memory page wired to the backend, read only until the backend can edit a pin */
 
 @Composable
 fun MemoryRoute(
-    memoryId: String?,
+    openMemoryId: String?,
+    onOpen: (id: String) -> Unit,
     onBack: () -> Unit,
     onSessionExpired: () -> Unit,
     modifier: Modifier = Modifier,
@@ -38,7 +39,7 @@ fun MemoryRoute(
     val context = LocalContext.current
 
     // Reloaded on each open since photo URLs last 1 hour
-    LaunchedEffect(viewModel, memoryId) { viewModel.load(memoryId) }
+    LaunchedEffect(viewModel) { viewModel.load() }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -48,23 +49,18 @@ fun MemoryRoute(
         }
     }
 
-    val memory = state.memory
+    val memories = state.memories
     val error = state.loadError
 
     when {
-        memory == null && error != null -> MemoryMessage(
+        memories == null && error != null -> MemoryMessage(
             message = errorMessage(error),
             button = stringResource(R.string.memory_load_error_retry),
-            onButton = { viewModel.load(memoryId) },
+            onButton = viewModel::load,
             modifier = modifier,
         )
 
-        memory == null && state.noMemory -> MemoryMessage(
-            message = stringResource(R.string.memory_empty),
-            modifier = modifier,
-        )
-
-        memory == null -> Box(
+        memories == null -> Box(
             modifier = modifier
                 .fillMaxSize()
                 .background(AppTheme.colors.backgroundWarm),
@@ -73,14 +69,32 @@ fun MemoryRoute(
             CircularProgressIndicator(color = AppTheme.colors.primary)
         }
 
-        else -> MemoryDetailScreen(
-            memory = memory,
-            onBack = onBack,
-            onToggleFavorite = null, // No backend route yet
-            onEdit = null, // No backend route yet
-            onShare = { shareMemory(context, memory) },
+        openMemoryId == null -> MemoryListScreen(
+            memories = memories,
+            onOpen = { onOpen(it.id) },
             modifier = modifier,
         )
+
+        else -> {
+            val memory = memories.firstOrNull { it.id == openMemoryId }
+            if (memory == null) {
+                MemoryMessage(
+                    message = errorMessage(MemoryError.NotFound),
+                    button = stringResource(R.string.memory_back),
+                    onButton = onBack,
+                    modifier = modifier,
+                )
+            } else {
+                MemoryDetailScreen(
+                    memory = memory,
+                    onBack = onBack,
+                    onToggleFavorite = null, // No backend route yet
+                    onEdit = null, // No backend route yet
+                    onShare = { shareMemory(context, memory) },
+                    modifier = modifier,
+                )
+            }
+        }
     }
 }
 

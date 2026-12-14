@@ -59,7 +59,6 @@ data class AppColors(
     val github: Color,
     val pinMine: Color,
     val pinFriends: Color,
-    val pinCustom: Color,
 )
 
 // For dark mode later: add another AppColors object
@@ -90,7 +89,6 @@ val LightAppColors = AppColors(
     google = listOf(Palette.GoogleBlue, Palette.GoogleGreen, Palette.GoogleYellow, Palette.GoogleRed, Palette.GoogleBlue),
     pinMine = Palette.Yellow400,
     pinFriends = Palette.Green600,
-    pinCustom = Palette.Sky500,
 )
 
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }

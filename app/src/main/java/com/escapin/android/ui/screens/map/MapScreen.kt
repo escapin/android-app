@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.escapin.android.R
 import com.escapin.android.data.map.MapItem
@@ -48,8 +47,6 @@ import com.escapin.android.data.map.PinType
 import com.escapin.android.data.map.clusterPins
 import com.escapin.android.data.map.rememberUserLocation
 import com.escapin.android.data.pin.PinDraft
-import com.escapin.android.ui.components.AppNavBar
-import com.escapin.android.ui.components.AppNavItem
 import com.escapin.android.ui.screens.map.components.MapClusterMarker
 import com.escapin.android.ui.screens.map.components.MapControlsColumn
 import com.escapin.android.ui.screens.map.components.MapPinMarker
@@ -111,7 +108,6 @@ fun MapScreen(
     pins: List<MapPin> = emptyList(),
     onAddPin: (PinDraft) -> Unit = {},
     onPinOpen: (MapPin) -> Unit = {},
-    onNavigate: (Int) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -502,17 +498,6 @@ fun MapScreen(
                 }
             }
         }
-
-        AppNavBar(
-            items = listOf(
-                AppNavItem(stringResource(R.string.nav_map), R.drawable.ic_nav_map),
-                AppNavItem(stringResource(R.string.nav_memories), R.drawable.ic_nav_memories),
-                AppNavItem(stringResource(R.string.nav_friends), R.drawable.ic_nav_friends),
-                AppNavItem(stringResource(R.string.nav_profile), R.drawable.ic_nav_profile),
-            ),
-            selectedIndex = 0,
-            onSelect = { if (it != 0) onNavigate(it) },
-        )
     }
 }
 

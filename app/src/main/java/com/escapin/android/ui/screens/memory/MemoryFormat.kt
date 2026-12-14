@@ -1,5 +1,7 @@
 package com.escapin.android.ui.screens.memory
 
+import android.content.Context
+import android.content.Intent
 import com.escapin.android.R
 import com.escapin.android.data.model.Memory
 import java.text.ParseException
@@ -14,7 +16,7 @@ import java.util.TimeZone
 internal fun formatMemoryDate(isoDate: String): String {
     val date = try {
         SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }.parse(isoDate)
-    } catch (e: java.text.ParseException) {
+    } catch (e: ParseException) {
         null
     } ?: return isoDate
 

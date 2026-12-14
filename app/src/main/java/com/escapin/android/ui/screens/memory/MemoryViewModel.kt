@@ -18,13 +18,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** State and logic of the memory page */
+/** State and logic of the memories list and of the memory page */
 
-/** Memory page state, memory is null until the first load ends */
+/** Memories state, memories is null until the first load ends */
 data class MemoryUiState(
     val loading: Boolean = false,
-    val memory: Memory? = null,
-    val noMemory: Boolean = false,
+    val memories: List<Memory>? = null,
     val loadError: MemoryError? = null,
 )
 
@@ -40,18 +39,15 @@ class MemoryViewModel(private val repository: MemoryRepository) : ViewModel() {
     private val _events = Channel<MemoryEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    /** Loads memory [id] or the latest one, on open to refresh photo URLs and on retry */
-    fun load(id: String?) {
+    /** Loads my memories, on open to refresh photo URLs and on retry */
+    fun load() {
         if (_state.value.loading) return
         _state.update { it.copy(loading = true, loadError = null) }
 
         viewModelScope.launch {
-            when (val result = repository.load(id)) {
+            when (val result = repository.load()) {
                 is MemoryResult.Success -> _state.update {
-                    it.copy(loading = false, memory = result.memory, noMemory = false)
-                }
-                MemoryResult.None -> _state.update {
-                    it.copy(loading = false, memory = null, noMemory = true)
+                    it.copy(loading = false, memories = result.memories)
                 }
                 is MemoryResult.Failed -> {
                     _state.update { it.copy(loading = false, loadError = result.error) }
@@ -61,7 +57,7 @@ class MemoryViewModel(private val repository: MemoryRepository) : ViewModel() {
         }
     }
 
-    /** Clears the memory so another account never sees it, then tells the screen */
+    /** Clears the memories so another account never sees them, then tells the screen */
     private suspend fun sessionExpired() {
         _state.value = MemoryUiState()
         _events.send(MemoryEvent.SessionExpired)

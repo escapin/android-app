@@ -51,5 +51,4 @@ internal fun MapTopBar(
 private fun PinType.filterLabelRes(): Int = when (this) {
     PinType.Mine -> R.string.map_filter_mine
     PinType.Friends -> R.string.map_filter_friends
-    PinType.Custom -> R.string.map_filter_custom
 }

@@ -2,6 +2,13 @@ package com.escapin.android
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,9 +18,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.escapin.android.data.pin.PinDraft
+import com.escapin.android.ui.components.AppNavBar
+import com.escapin.android.ui.components.AppNavItem
 import com.escapin.android.ui.screens.auth.AuthEvent
 import com.escapin.android.ui.screens.auth.AuthScreen
 import com.escapin.android.ui.screens.auth.AuthViewModel
@@ -59,12 +70,14 @@ fun AppRoot(
     var tab by rememberSaveable { mutableIntStateOf(TAB_MAP) }
     var addPinAt by rememberSaveable { mutableStateOf<PinDraft?>(null) }
     var openFriend by rememberSaveable { mutableStateOf<String?>(null) }
+    var openMemory by rememberSaveable { mutableStateOf<String?>(null) }
     val screens = rememberSaveableStateHolder()
 
     fun signOut() {
         app.tokenStore.clear()
         toast(context.getString(R.string.profile_error_session_expired))
         openFriend = null
+        openMemory = null
         addPinAt = null
         tab = TAB_MAP
         signedIn = false
@@ -85,7 +98,8 @@ fun AppRoot(
 
     BackHandler(enabled = addPinAt != null) { closeAddPin() }
     BackHandler(enabled = openFriend != null) { openFriend = null }
-    BackHandler(enabled = signedIn && tab != TAB_MAP && openFriend == null) { tab = TAB_MAP }
+    BackHandler(enabled = openMemory != null) { openMemory = null }
+    BackHandler(enabled = signedIn && tab != TAB_MAP && openFriend == null && openMemory == null) { tab = TAB_MAP }
 
     LaunchedEffect(pinViewModel) {
         pinViewModel.events.collect { event ->
@@ -138,41 +152,68 @@ fun AppRoot(
 
         } else {
             val pin = addPinAt
-            when {
-                pin != null -> AddPinScreen(
-                    draft = pin,
-                    onClose = { closeAddPin() },
-                    onSubmit = pinViewModel::create,
-                    loading = pinState.saving,
-                    errorMessage = pinState.saveError?.message(context),
-                )
+            // Sub pages have their own back button, so the nav bar only shows on the tabs
+            val showNavBar = pin == null && openFriend == null && openMemory == null
 
-                tab == TAB_MEMORIES -> MemoryRoute(
-                    memoryId = null, // Null opens the latest memory until the memory list exists
-                    onBack = { tab = TAB_MAP },
-                    onSessionExpired = ::signOut,
-                )
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        // The nav bar already sits above the system navigation bar
+                        .then(if (showNavBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+                ) {
+                    when {
+                        pin != null -> AddPinScreen(
+                            draft = pin,
+                            onClose = { closeAddPin() },
+                            onSubmit = pinViewModel::create,
+                            loading = pinState.saving,
+                            errorMessage = pinState.saveError?.message(context),
+                        )
 
-                tab == TAB_FRIENDS -> {
-                    val username = openFriend
-                    if (username == null) {
-                        // Keeps the search text when coming back from a profile
-                        screens.SaveableStateProvider("friends") {
-                            FriendsRoute(onOpenProfile = { openFriend = it }, onSessionExpired = ::signOut)
+                        tab == TAB_MEMORIES -> MemoryRoute(
+                            openMemoryId = openMemory,
+                            onOpen = { openMemory = it },
+                            onBack = { openMemory = null },
+                            onSessionExpired = ::signOut,
+                        )
+
+                        tab == TAB_FRIENDS -> {
+                            val username = openFriend
+                            if (username == null) {
+                                // Keeps the search text when coming back from a profile
+                                screens.SaveableStateProvider("friends") {
+                                    FriendsRoute(onOpenProfile = { openFriend = it }, onSessionExpired = ::signOut)
+                                }
+                            } else {
+                                FriendProfileRoute(username = username, onBack = { openFriend = null }, onSessionExpired = ::signOut)
+                            }
                         }
-                    } else {
-                        FriendProfileRoute(username = username, onBack = { openFriend = null }, onSessionExpired = ::signOut)
+
+                        tab == TAB_PROFILE -> ProfileRoute(onSessionExpired = ::signOut)
+
+                        else -> {
+                            // Reloads the pins every time you come back to the map
+                            LaunchedEffect(Unit) { pinViewModel.load() }
+                            screens.SaveableStateProvider("map") {
+                                MapScreen(pins = pinState.pins, onAddPin = { addPinAt = it })
+                            }
+                        }
                     }
                 }
 
-                tab == TAB_PROFILE -> ProfileRoute(onSessionExpired = ::signOut)
-
-                else -> {
-                    // Reloads the pins every time you come back to the map
-                    LaunchedEffect(Unit) { pinViewModel.load() }
-                    screens.SaveableStateProvider("map") {
-                        MapScreen(pins = pinState.pins, onAddPin = { addPinAt = it }, onNavigate = { tab = it })
-                    }
+                if (showNavBar) {
+                    AppNavBar(
+                        items = listOf(
+                            AppNavItem(stringResource(R.string.nav_map), R.drawable.ic_nav_map),
+                            AppNavItem(stringResource(R.string.nav_memories), R.drawable.ic_nav_memories),
+                            AppNavItem(stringResource(R.string.nav_friends), R.drawable.ic_nav_friends),
+                            AppNavItem(stringResource(R.string.nav_profile), R.drawable.ic_nav_profile),
+                        ),
+                        selectedIndex = tab,
+                        onSelect = { tab = it },
+                    )
                 }
             }
         }
