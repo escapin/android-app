@@ -1,5 +1,6 @@
 package com.escapin.android.ui.screens.profile
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,8 +26,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.escapin.android.R
 import com.escapin.android.data.profile.ProfileError
 import com.escapin.android.ui.components.AppButton
+import com.escapin.android.ui.screens.profile.components.ThemeDialog
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
+import com.escapin.android.ui.theme.saveThemeMode
+import com.escapin.android.ui.theme.savedThemeMode
 
 /** Profile page wired to the backend: loads, opens the edit page and saves */
 
@@ -37,6 +42,8 @@ fun ProfileRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf(false) }
+    var choosingTheme by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
 
     // Reloaded on each open since image URLs last 1 hour, but not while editing to keep the input
     LaunchedEffect(viewModel) { if (!editing) viewModel.load() }
@@ -88,7 +95,24 @@ fun ProfileRoute(
         else -> ProfileScreen(
             profile = profile,
             onEdit = { editing = true },
+            onSettings = { choosingTheme = true },
             modifier = modifier,
+        )
+    }
+
+    if (choosingTheme) {
+        val current = context.savedThemeMode()
+        ThemeDialog(
+            selected = current,
+            onSelect = { mode ->
+                choosingTheme = false
+                if (mode != current) {
+                    context.saveThemeMode(mode)
+                    // The activity restarts to apply it, and stays on the same tab
+                    (context as? Activity)?.recreate()
+                }
+            },
+            onDismiss = { choosingTheme = false },
         )
     }
 }

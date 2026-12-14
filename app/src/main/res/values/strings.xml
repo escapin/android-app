@@ -123,6 +123,11 @@
     <!-- Profile page -->
     <string name="profile_settings">Paramètres</string>
     <string name="profile_edit">Modifier le profil</string>
+    <string name="theme_title">Thème</string>
+    <string name="theme_system">Thème système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_close">Fermer</string>
     <string name="profile_more_countries">+%1$d</string>
     <string name="profile_trips">Mes voyages</string>
     <string name="profile_countries_empty">Les pays que tu visites apparaîtront ici.</string>

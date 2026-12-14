@@ -18,12 +18,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.escapin.android.ui.screens.map.components.rememberMapStyle
 import com.escapin.android.R
 import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.components.AppButtonSize
@@ -50,10 +50,9 @@ fun PinPickerDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        val context = LocalContext.current
         val scope = rememberCoroutineScope()
         var picked by remember { mutableStateOf<PlaceSuggestion?>(null) }
-        val style = remember { context.assets.open("map_style.json").bufferedReader().use { it.readText() } }
+        val style = rememberMapStyle()
         val mapState = rememberMapState(
             baseStyle = BaseStyle.Json(style),
             initialCameraPosition = CameraPosition(center = Position(longitude = longitude, latitude = latitude), zoom = 14.0),

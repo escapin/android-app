@@ -1,5 +1,6 @@
 package com.escapin.android
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -13,12 +14,20 @@ import com.escapin.android.data.auth.GoogleSignInResult
 import com.escapin.android.data.auth.signInWithGoogle
 import com.escapin.android.ui.screens.auth.AuthViewModel
 import com.escapin.android.ui.screens.pin.PinViewModel
+import com.escapin.android.ui.theme.overrideConfiguration
+import com.escapin.android.ui.theme.savedThemeMode
 
 /** Single activity that hosts the app and handles the Google and GitHub sign-in returns */
 
 class MainActivity : ComponentActivity() {
     private val authViewModel: AuthViewModel by viewModels { AuthViewModel.Factory }
     private val pinViewModel: PinViewModel by viewModels { PinViewModel.Factory }
+
+    // Applies the theme chosen in the settings before any resource is loaded
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        newBase.savedThemeMode().overrideConfiguration()?.let(::applyOverrideConfiguration)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

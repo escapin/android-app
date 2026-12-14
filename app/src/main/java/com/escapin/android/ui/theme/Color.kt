@@ -134,7 +134,7 @@ val DarkAppColors = AppColors(
     github = Palette.GitHub,
     google = listOf(Palette.GoogleBlue, Palette.GoogleGreen, Palette.GoogleYellow, Palette.GoogleRed, Palette.GoogleBlue),
     pinMine = Palette.Yellow300,
-    // The map stays light, so friend pins keep their light theme green
+    // Same green on the light and dark maps
     pinFriends = Palette.Green600,
 )
 
