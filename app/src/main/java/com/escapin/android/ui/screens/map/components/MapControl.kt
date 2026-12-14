@@ -26,12 +26,11 @@ import com.escapin.android.ui.theme.Elevation
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Small round button used for the map controls */
+
 private val ControlSize = 44.dp
 private val ControlShape = RoundedCornerShape(14.dp)
 
-/**
- * Small action button
- */
 @Composable
 fun MapControl(
     contentDescription: String,
@@ -76,12 +75,14 @@ private fun MapControlPreview() {
             ) {
                 Icon(painterResource(R.drawable.ic_3d), contentDescription = null, modifier = Modifier.size(Sizes.iconL))
             }
+
             MapControl(
                 contentDescription = stringResource(R.string.map_control_fit),
                 onClick = {}
             ) {
                 Icon(painterResource(R.drawable.ic_fit_pins), contentDescription = null, modifier = Modifier.size(Sizes.iconL))
             }
+
             MapControl(
                 contentDescription = stringResource(R.string.map_control_locate),
                 onClick = {}

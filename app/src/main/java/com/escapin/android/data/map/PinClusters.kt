@@ -34,9 +34,7 @@ private class Node(var x: Double, var y: Double, val pins: MutableList<MapPin>) 
     }
 }
 
-/**
- * Merges pins that touch on the screen at this [zoom]; [keepSeparate] is never merged
- */
+/** Merges pins that touch on screen at this [zoom]; [keepSeparate] is never merged */
 fun clusterPins(
     pins: List<MapPin>,
     zoom: Double,
@@ -63,6 +61,7 @@ fun clusterPins(
     val items = nodes.map { node ->
         if (node.pins.size == 1) {
             MapItem.Single(node.pins.first())
+
         } else {
             MapItem.Cluster(
                 pins = node.pins,
@@ -77,18 +76,22 @@ fun clusterPins(
 
 private fun mergeNearbyNodes(nodes: MutableList<Node>) {
     var merged = true
+
     while (merged) {
         merged = false
         var i = 0
+
         while (i < nodes.size) {
             val a = nodes[i]
             var j = i + 1
+
             while (j < nodes.size) {
                 val b = nodes[j]
                 if (hypot(a.x - b.x, a.y - b.y) < CLUSTER_MERGE_DISTANCE_DP) {
                     a.mergeInto(b)
                     nodes.removeAt(j)
                     merged = true
+
                 } else {
                     j++
                 }

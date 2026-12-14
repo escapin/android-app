@@ -27,27 +27,14 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Chip component with filter, info and choice styles */
+
 enum class AppChipVariant {
-    /** Filtres de la carte (Mes Pins / Amis / Custom), avec point de couleur. Multi-sélection. */
     Filter,
-
-    /** Information non cliquable : date, « Avec Carine Lecomte », pays, « +5 ». */
     Info,
-
-    /** Choix exclusif : visibilité du pin (Amis / Moi seul / Public). */
     Choice,
 }
 
-/**
- * Chip de l'app, un seul composant pour les trois styles du Figma (voir [AppChipVariant]).
- *
- * Cliquable seulement si [onClick] est fourni et que la variante n'est pas [AppChipVariant.Info]
- * (pour qui [selected] et [onClick] sont ignorés).
- *
- * @param dotColor couleur du point affiché avant le texte, variante [AppChipVariant.Filter]
- *   uniquement (ex. `AppTheme.colors.pinMine`). Le point devient blanc quand la chip est
- *   sélectionnée.
- */
 @Composable
 fun AppChip(
     text: String,
@@ -64,6 +51,7 @@ fun AppChip(
         variant.role()?.let { role = it }
         if (variant != AppChipVariant.Info) this.selected = isSelected
     }
+
     val content: @Composable () -> Unit = {
         ChipContent(
             text = text,
@@ -86,6 +74,7 @@ fun AppChip(
             border = border,
             content = content,
         )
+
     } else {
         Surface(
             modifier = semanticsModifier,
@@ -114,6 +103,7 @@ private fun ChipContent(text: String, dotColor: Color?) {
                     .background(dotColor, Shapes.circle),
             )
         }
+
         Text(
             text = text,
             style = AppTheme.typography.labelMedium,
@@ -122,8 +112,6 @@ private fun ChipContent(text: String, dotColor: Color?) {
         )
     }
 }
-
-// ─── Résolution variante → tokens ───────────────────────────
 
 private data class AppChipColors(
     val container: Color,
@@ -151,9 +139,7 @@ private fun AppChipVariant.role(): Role? = when (this) {
     AppChipVariant.Info -> null
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Filter — sélectionné / non sélectionné")
+@Preview(showBackground = true, name = "Filter")
 @Composable
 private fun AppChipFilterPreview() {
     AppTheme {
@@ -188,7 +174,7 @@ private fun AppChipInfoPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Choice — un sélectionné")
+@Preview(showBackground = true, name = "Choice")
 @Composable
 private fun AppChipChoicePreview() {
     AppTheme {

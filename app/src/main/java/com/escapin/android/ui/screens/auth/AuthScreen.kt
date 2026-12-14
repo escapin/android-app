@@ -44,11 +44,12 @@ import com.escapin.android.ui.components.AppSegmentedControl
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
+/** Login and sign-up screen with a mode switch and social buttons */
+
 private const val TransitionDurationMs = 300
 
 enum class AuthMode { SignIn, SignUp }
 
-/** Auth screen */
 @Composable
 fun AuthScreen(
     onSignIn: (email: String, password: String) -> Unit,
@@ -148,7 +149,7 @@ fun AuthScreen(
     }
 }
 
-/** Reduces the height of the component (Keyboard issue) */
+/** Shrinks the block when the keyboard opens so it does not push the form up */
 @Composable
 private fun Modifier.collapseWithKeyboard(): Modifier {
     val ime = WindowInsets.ime

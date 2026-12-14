@@ -51,6 +51,7 @@ internal fun PhotosRow(
                         .clip(Shapes.medium)
                         .background(colors.containerWarm),
                 )
+
                 Surface(
                     onClick = { onRemove(uri) },
                     modifier = Modifier

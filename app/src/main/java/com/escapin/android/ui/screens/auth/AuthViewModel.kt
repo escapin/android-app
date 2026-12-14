@@ -25,9 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * The screen status (loading, error) and the verification of the ID
- */
+/** State and logic for sign-in, sign-up and username check */
 
 data class AuthUiState(
     val usernameStatus: UsernameStatus = UsernameStatus.Idle,
@@ -116,7 +114,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             }
 
             is SignInOutcome.Failure -> {
-                // Pour GitHub il n'y a pas de formulaire où afficher l'erreur : on passe par un événement.
+                // GitHub has no form to show the error, so we send an event instead
                 _state.update { it.copy(signInLoading = false, signInError = outcome.error.takeUnless { fromGithub }) }
                 if (fromGithub) _events.send(AuthEvent.GithubFailed)
             }

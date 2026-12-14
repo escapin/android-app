@@ -9,13 +9,7 @@ import com.escapin.android.R
 import com.escapin.android.data.model.DemandeAmi
 import com.escapin.android.ui.theme.Spacing
 
-/**
- * Onglet « Demandes » de la page Amis : toutes les demandes reçues, chacune dans la même carte
- * que celle de l'onglet Mes amis, avec les boutons Supprimer / Ajouter.
- *
- * C'est une extension de LazyListScope (et pas un écran à part) : l'en-tête, la recherche et le
- * sélecteur d'AmisScreen restent en place, seul le contenu sous le sélecteur change.
- */
+/** Requests tab as a LazyListScope extension so the header and search stay in place */
 internal fun LazyListScope.demandesItems(
     demandes: List<DemandeAmi>,
     onAjouter: (DemandeAmi) -> Unit,

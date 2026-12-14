@@ -42,13 +42,12 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
+/** Map search bar and the list of matching pins. */
+
 private val ClearButtonSize = 40.dp
 private val ResultDotSize = 10.dp
 private const val MaxResults = 5
 
-/**
- * Search bar
- */
 @Composable
 fun MapSearchBar(
     query: String,
@@ -89,6 +88,7 @@ fun MapSearchBar(
                 modifier = Modifier.size(Sizes.iconL),
                 tint = colors.textSecondary,
             )
+
             BasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -114,6 +114,7 @@ fun MapSearchBar(
                     }
                 },
             )
+
             if (hasText) {
                 Box(
                     modifier = Modifier
@@ -133,9 +134,6 @@ fun MapSearchBar(
     }
 }
 
-/**
- * Search results
- */
 @Composable
 fun MapSearchResults(
     results: List<MapPin>,
@@ -157,6 +155,7 @@ fun MapSearchResults(
                 color = colors.textSecondary,
                 modifier = Modifier.padding(Spacing.m),
             )
+
         } else {
             Column {
                 results.take(MaxResults).forEachIndexed { index, pin ->
@@ -168,6 +167,7 @@ fun MapSearchResults(
                                 .background(colors.divider),
                         )
                     }
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

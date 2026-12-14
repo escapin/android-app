@@ -48,6 +48,8 @@ import com.escapin.android.ui.screens.auth.NarrowWidthFraction
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
+/** Two-step sign-up form: credentials first, then username and name */
+
 private const val StepTransitionMs = 200
 private const val MaxNameLength = 40
 private const val PasswordMinLength = 8
@@ -55,7 +57,6 @@ private const val PasswordMaxLength = 128
 
 private val EmailPattern = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$")
 
-/** Sign-up fields and actions */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignUpForm(
@@ -99,7 +100,7 @@ fun SignUpForm(
         ?.takeIf { !it.concernsFirstStep() && it != SignUpError.UsernameTaken }
         ?.messageRes()
 
-    // An error with the email address or password was detected whilst submitting: you will be taken back to step 1 to correct it
+    // Email or password errors come back after submit, so go back to step 1 to fix them
     LaunchedEffect(signUpError) {
         if (signUpError?.concernsFirstStep() == true) onUsernameStepChange(false)
     }
@@ -118,6 +119,7 @@ fun SignUpForm(
             if (passwordTooShort) passwordTouched = true else onUsernameStepChange(true)
         }
     }
+
     val submit: () -> Unit = {
         if (canSubmit && !loading) {
             onSignUp(
@@ -132,6 +134,7 @@ fun SignUpForm(
             )
         }
     }
+
     val changeUsername: (String) -> Unit = { raw ->
         val cleaned = UsernameRules.sanitize(raw)
         if (cleaned != username) {
@@ -140,7 +143,7 @@ fun SignUpForm(
         }
     }
 
-    BackHandler(enabled = usernameStep) { onUsernameStepChange(false) } // System reset: returns to step 1
+    BackHandler(enabled = usernameStep) { onUsernameStepChange(false) }
 
     val colors = AppTheme.colors
     val typography = AppTheme.typography
@@ -164,6 +167,7 @@ fun SignUpForm(
                     style = typography.displaySmall,
                     color = colors.ink,
                 )
+
                 Text(
                     text = stringResource(if (step) R.string.sign_up_username_subtitle else R.string.sign_up_subtitle),
                     style = typography.bodyLarge,
@@ -173,7 +177,6 @@ fun SignUpForm(
                 Spacer(Modifier.height(Spacing.m))
 
                 if (step) {
-                    // Step 2
                     AppTextField(
                         value = username,
                         onValueChange = changeUsername,
@@ -222,6 +225,7 @@ fun SignUpForm(
                                 imeAction = ImeAction.Next,
                             ),
                         )
+
                         AppTextField(
                             value = lastName,
                             onValueChange = { lastName = it.take(MaxNameLength) },
@@ -234,7 +238,6 @@ fun SignUpForm(
                     }
 
                 } else {
-                    // Step 1
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         AppTextField(
                             value = email,
@@ -250,6 +253,7 @@ fun SignUpForm(
                                 imeAction = ImeAction.Next,
                             ),
                         )
+
                         AppTextField(
                             value = password,
                             onValueChange = {

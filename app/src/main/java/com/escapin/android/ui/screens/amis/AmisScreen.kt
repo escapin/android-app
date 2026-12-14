@@ -45,35 +45,12 @@ import com.escapin.android.ui.theme.BorderWidth
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/** Les deux onglets de la page Amis, dans l'ordre du sélecteur. */
+/** Friends page with search, a tabs switch, the friends list and the requests list */
+
 enum class AmisOnglet { MesAmis, Demandes }
 
-/**
- * Page Amis (maquette « Amis ») : titre, recherche par pseudo, sélecteur « Mes amis / Demandes »,
- * puis le contenu de l'onglet choisi.
- *
- * - **Mes amis** : la dernière demande reçue (Refuser / Accepter), puis les amis récemment actifs,
- *   chacun avec une poubelle pour le retirer (après confirmation).
- * - **Demandes** : toutes les demandes reçues, avec Supprimer / Ajouter (voir DemandesTab.kt).
- *
- * Dès qu'un pseudo est tapé, les résultats de la recherche ([etatRecherche]) remplacent les onglets.
- *
- * Comme les pages Souvenir, l'écran ne fait qu'afficher [amis] et [demandes] : ajouter, accepter,
- * refuser et supprimer sont remontés via les callbacks. Seuls l'onglet choisi, le texte de la
- * recherche et la fenêtre de confirmation vivent ici. Reliée au back via AmisRoute.
- *
- * La barre du bas n'est pas dedans : elle se place dans le `Scaffold` qui entoure l'écran.
- *
- * @param ongletInitial onglet ouvert à l'arrivée (ex. Demandes depuis une notification).
- * @param onAjouterAmi appelé avec le pseudo tapé, sans « @ » ni espaces (touche Envoyer ou « + »).
- * @param onRechercheChange appelé à chaque frappe : lance la recherche, dont le résultat revient
- *   par [etatRecherche].
- * @param demandesEnvoyees ids des personnes à qui j'ai déjà envoyé une demande (bouton « Envoyée »).
- * @param enCours ids pour lesquels une action est en cours (bouton en chargement).
- * @param onEnvoyerDemande « Ajouter » sur un résultat de recherche.
- * @param onUtilisateurClick clic sur un résultat de recherche ou une demande : ouvre son profil.
- * @param maintenant heure actuelle, pour « 2 h », « hier »… Paramètre pour pouvoir la figer.
- */
+
+/** Friends page: pseudo search, "my friends" and "requests" tabs */
 @Composable
 fun AmisScreen(
     amis: List<Ami>,
@@ -93,10 +70,9 @@ fun AmisScreen(
     onEnvoyerDemande: (UtilisateurTrouve) -> Unit = {},
     onUtilisateurClick: (pseudo: String) -> Unit = {},
 ) {
-    // rememberSaveable : survit à la rotation de l'écran.
     var onglet by rememberSaveable { mutableStateOf(ongletInitial) }
     var recherche by rememberSaveable { mutableStateOf("") }
-    // On garde l'id (un String se sauvegarde, un Ami non) de l'ami en attente de confirmation.
+    // Keep only the id because a String is saveable but an Ami is not
     var idASupprimer by rememberSaveable { mutableStateOf<String?>(null) }
 
     val envoyerDemande: () -> Unit = {
@@ -178,7 +154,7 @@ fun AmisScreen(
         }
     }
 
-    // Si l'ami a disparu entre-temps (liste rechargée), la fenêtre se ferme toute seule.
+    // If the friend vanished (list reloaded), the dialog closes by itself
     amis.find { it.id == idASupprimer }?.let { ami ->
         ConfirmerSuppressionDialog(
             nom = ami.nom,
@@ -191,9 +167,6 @@ fun AmisScreen(
     }
 }
 
-// ─── Sections de la page ────────────────────────────────────
-
-/** « Amis » + grande icône rose à droite. */
 @Composable
 private fun AmisHeader() {
     Row(
@@ -207,16 +180,16 @@ private fun AmisHeader() {
             color = AppTheme.colors.ink,
             modifier = Modifier.semantics { heading() },
         )
+
         Icon(
             painter = painterResource(R.drawable.ic_nav_friends),
-            contentDescription = null, // décorative : le titre dit déjà où on est
+            contentDescription = null,
             modifier = Modifier.size(Sizes.headerIcon),
             tint = AppTheme.colors.primary,
         )
     }
 }
 
-/** Petit « + » rose dans la barre de recherche, visible dès qu'un pseudo est tapé. */
 @Composable
 private fun EnvoyerDemandeButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
@@ -229,7 +202,6 @@ private fun EnvoyerDemandeButton(onClick: () -> Unit) {
     }
 }
 
-/** Onglet « Mes amis » : dernière demande reçue, puis la liste des amis. */
 private fun LazyListScope.mesAmisItems(
     amis: List<Ami>,
     maintenant: Long,
@@ -244,7 +216,7 @@ private fun LazyListScope.mesAmisItems(
     }
 
     item { SectionLabel(stringResource(R.string.amis_recently_active)) }
-    // key = id : Compose sait quelle ligne disparaît quand on supprime un ami.
+    // A stable key lets Compose know which row left when a friend is removed
     itemsIndexed(amis, key = { _, ami -> ami.id }) { index, ami ->
         if (index > 0) HorizontalDivider(thickness = BorderWidth.thin, color = AppTheme.colors.divider)
         AmiRow(
@@ -256,7 +228,6 @@ private fun LazyListScope.mesAmisItems(
     }
 }
 
-/** « Retirer Lina ? » avec Annuler / Retirer, avant de supprimer pour de bon. */
 @Composable
 private fun ConfirmerSuppressionDialog(nom: String, onConfirmer: () -> Unit, onAnnuler: () -> Unit) {
     val colors = AppTheme.colors
@@ -280,10 +251,9 @@ private fun ConfirmerSuppressionDialog(nom: String, onConfirmer: () -> Unit, onA
     )
 }
 
-// ─── Previews ───────────────────────────────────────────────
-// Les vignettes viennent d'Internet : la Preview affiche des carrés crème à leur place.
+// Thumbnails load from the internet, so previews show plain squares
 
-@Preview(showBackground = true, showSystemUi = true, name = "Amis — Mes amis")
+@Preview(showBackground = true, showSystemUi = true, name = "Friends - My friends")
 @Composable
 private fun AmisScreenPreview() {
     AppTheme {
@@ -298,7 +268,7 @@ private fun AmisScreenPreview() {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true, name = "Amis — Demandes")
+@Preview(showBackground = true, showSystemUi = true, name = "Friends - Requests")
 @Composable
 private fun AmisScreenDemandesPreview() {
     AppTheme {
@@ -314,7 +284,7 @@ private fun AmisScreenDemandesPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Amis — listes vides")
+@Preview(showBackground = true, name = "Friends - empty lists")
 @Composable
 private fun AmisScreenVidePreview() {
     AppTheme {

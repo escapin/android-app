@@ -43,16 +43,9 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-// Morceaux partagés par les onglets « Mes amis » et « Demandes ».
+/** Shared pieces of the friends tabs: request card, friend row and time helpers */
 
-/**
- * Carte d'une demande d'ami : avatar, nom, « @pseudo · 3 amis en commun » (seulement « @pseudo »
- * tant que le back ne donne pas les amis en commun) et deux boutons. Un clic sur le haut de la
- * carte ([onClick]) ouvre le profil de la personne.
- *
- * Les textes des boutons changent selon l'onglet : « Refuser / Accepter » en haut de Mes amis
- * (maquette), « Supprimer / Ajouter » dans l'onglet Demandes.
- */
+/** Button labels depend on the tab, so they are passed in */
 @Composable
 internal fun DemandeCard(
     demande: DemandeAmi,
@@ -87,6 +80,7 @@ internal fun DemandeCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+
                 Text(
                     text = if (amisEnCommun != null) {
                         stringResource(R.string.amis_mutual_friends, "@${demande.pseudo}", amisEnCommun)
@@ -100,7 +94,9 @@ internal fun DemandeCard(
                 )
             }
         }
+
         Spacer(Modifier.height(Spacing.l))
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -112,6 +108,7 @@ internal fun DemandeCard(
                 size = AppButtonSize.S,
                 modifier = Modifier.width(Sizes.cardButton),
             )
+
             AppButton(
                 text = accepterLabel,
                 onClick = onAccepter,
@@ -122,12 +119,7 @@ internal fun DemandeCard(
     }
 }
 
-/**
- * Ligne d'un ami : avatar, nom, dernière activité, vignette de l'activité et poubelle.
- *
- * La poubelle ne supprime rien elle-même : elle appelle [onSupprimer], et c'est l'écran qui
- * demande confirmation (voir AmisScreen).
- */
+/** The trash icon only calls onSupprimer, the screen asks for confirmation */
 @Composable
 internal fun AmiRow(
     ami: Ami,
@@ -152,7 +144,7 @@ internal fun AmiRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = Spacing.s + Spacing.xs), // 12dp : lignes de 72dp comme la maquette
+            .padding(vertical = Spacing.s + Spacing.xs), // 12dp, gives 72dp rows like the mockup
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -165,6 +157,7 @@ internal fun AmiRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+
             Text(
                 text = sousTitre,
                 style = AppTheme.typography.bodySmall,
@@ -173,19 +166,21 @@ internal fun AmiRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+
         val photo = activite?.photo
         if (photo != null){
             AsyncImage(
                 model = photo,
-                contentDescription = null, // le texte de l'activité dit déjà de quoi il s'agit
+                contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(Sizes.friendThumbnail)
                     .clip(Shapes.medium)
-                    .background(colors.containerWarm), // visible pendant le chargement
+                    .background(colors.containerWarm),
             )
         }
-        // IconButton = zone tactile de 48dp, même si l'icône fait 20dp.
+
+        // IconButton gives a 48dp touch area even with a 20dp icon
         IconButton(onClick = onSupprimer) {
             Icon(
                 painter = painterResource(R.drawable.ic_trash),
@@ -216,7 +211,6 @@ internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Message affiché quand une liste est vide. */
 @Composable
 internal fun EmptyText(text: String, modifier: Modifier = Modifier) {
     Text(
@@ -237,9 +231,6 @@ private fun ancienneteTexte(a: Anciennete): String = when (a.unite) {
     Anciennete.Unite.Semaines -> stringResource(R.string.time_weeks, a.valeur)
 }
 
-// ─── Logique pure (testée dans AmisTest) ────────────────────
-
-/** Temps écoulé depuis une activité, prêt à être mis en texte (« 2 h », « hier », « 3 j »). */
 internal data class Anciennete(val unite: Unite, val valeur: Int = 0) {
     enum class Unite { Maintenant, Minutes, Heures, Hier, Jours, Semaines }
 }
@@ -248,10 +239,7 @@ private const val MINUTE = 60 * 1000L
 private const val HEURE = 60 * MINUTE
 private const val JOUR = 24 * HEURE
 
-/**
- * Transforme « il y a N millisecondes » en unité lisible. Une date dans le futur (horloge du
- * téléphone en retard sur le serveur) compte comme « à l'instant ».
- */
+// A future date (phone clock behind the server) counts as just now
 internal fun anciennete(quand: Long, maintenant: Long): Anciennete {
     val ecart = maintenant - quand
     return when {
@@ -264,16 +252,13 @@ internal fun anciennete(quand: Long, maintenant: Long): Anciennete {
     }
 }
 
-/** Les amis les plus récemment actifs d'abord ; ceux qui n'ont jamais rien publié à la fin. */
-internal fun trierParActivite(amis: List<Ami>): List<Ami> =
-    amis.sortedByDescending { it.activite?.quand ?: Long.MIN_VALUE }
+internal fun trierParActivite(amis: List<Ami>): List<Ami> {
+    return amis.sortedByDescending { it.activite?.quand ?: Long.MIN_VALUE }
+}
 
-/** « @Jules.Surf  » → « Jules.Surf » : enlève les espaces et le « @ » qu'on tape par habitude. */
 internal fun normaliserPseudo(saisie: String): String = saisie.trim().removePrefix("@").trim()
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Carte de demande")
+@Preview(showBackground = true, name = "Demande Card")
 @Composable
 private fun DemandeCardPreview() {
     AppTheme {
@@ -288,7 +273,7 @@ private fun DemandeCardPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Ligne d'un ami")
+@Preview(showBackground = true, name = "Ami Row")
 @Composable
 private fun AmiRowPreview() {
     AppTheme {

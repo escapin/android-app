@@ -39,18 +39,8 @@ import com.escapin.android.ui.theme.Shapes
 import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 
-/**
- * Champ de saisie de l'app (tous les inputs : email, mot de passe, titre du pin, « Ton souvenir »,
- * petit input de la planche Figma).
- *
- * Fond [AppTheme.colors] `surface`, bordure fine au repos, bordure `primary` épaisse au focus,
- * `error` en erreur, label qui flotte dans la bordure. Occupe toute la largeur disponible :
- * contraindre via `modifier` (ex. `Modifier.width(…)`) pour une version compacte.
- *
- * @param isPassword masque la saisie et ajoute un œil à droite pour l'afficher.
- * @param errorMessage affiché sous le champ quand [isError] vaut `true`.
- * @param singleLine `false` + [minLines] pour un champ multiligne (« Ton souvenir » : `minLines = 3`).
- */
+/** Text input with floating label, error message and password toggle */
+
 @Composable
 fun AppTextField(
     value: String,
@@ -67,9 +57,8 @@ fun AppTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
-    // Seul état local autorisé dans les composants de base : la visibilité du mot de passe.
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
-    // Partagé entre le champ et sa décoration pour que la bordure réagisse au focus.
+    // Shared by the field and its decoration so the border reacts to focus.
     val interactionSource = remember { MutableInteractionSource() }
 
     val colors = AppTheme.colors
@@ -96,6 +85,7 @@ fun AppTextField(
         errorTrailingIconColor = colors.textSecondary,
         disabledTrailingIconColor = colors.onDisabled,
     )
+
     val visualTransformation =
         if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None
     val defaultErrorMessage = stringResource(R.string.text_field_default_error)
@@ -123,8 +113,7 @@ fun AppTextField(
             interactionSource = interactionSource,
             cursorBrush = SolidColor(if (isError) colors.error else colors.primary),
         ) { innerTextField ->
-            // La DecorationBox Material lit bodyLarge (label déplié, placeholder) et bodySmall
-            // (label flottant). On les remplace localement par nos styles d'input.
+            // Material decoration box reads bodyLarge and bodySmall, so we replace them with input styles.
             MaterialTheme(
                 typography = typography.copy(bodyLarge = typography.bodyMedium, bodySmall = typography.labelSmall),
             ) {
@@ -170,6 +159,7 @@ fun AppTextField(
                 )
             }
         }
+
         if (isError && errorMessage != null) {
             Text(
                 text = errorMessage,
@@ -185,7 +175,7 @@ fun AppTextField(
 private fun PasswordToggle(visible: Boolean, onToggle: () -> Unit, enabled: Boolean) {
     IconButton(onClick = onToggle, enabled = enabled) {
         Icon(
-            // TODO: remplacer par l'icône Lucide du Figma (tracé actuel recopié de lucide.dev)
+            // TODO: use the Lucide icon from Figma
             painter = painterResource(if (visible) R.drawable.ic_eye_off else R.drawable.ic_eye),
             contentDescription = stringResource(
                 if (visible) R.string.text_field_hide_password else R.string.text_field_show_password,
@@ -195,9 +185,7 @@ private fun PasswordToggle(visible: Boolean, onToggle: () -> Unit, enabled: Bool
     }
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "États : vide / rempli / erreur / disabled")
+@Preview(showBackground = true, name = "Text Field")
 @Composable
 private fun AppTextFieldStatesPreview() {
     AppTheme {
@@ -229,6 +217,7 @@ private fun AppTextFieldVariantsPreview() {
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             AppTextField(value = "motdepasse", onValueChange = {}, label = "Mot de passe", isPassword = true)
+
             AppTextField(
                 value = "court",
                 onValueChange = {},
@@ -237,7 +226,9 @@ private fun AppTextFieldVariantsPreview() {
                 isError = true,
                 errorMessage = "8 caractères minimum",
             )
+
             AppTextField(value = "", onValueChange = {}, label = "Ton souvenir", singleLine = false, minLines = 3)
+
             AppTextField(
                 value = "Une journée parfaite au bord de l'eau, avec les amis et un coucher de soleil incroyable.",
                 onValueChange = {},
@@ -245,7 +236,7 @@ private fun AppTextFieldVariantsPreview() {
                 singleLine = false,
                 minLines = 3,
             )
-            // Petit input de la planche Figma : même composant, largeur contrainte par l'appelant.
+
             AppTextField(
                 value = "",
                 onValueChange = {},

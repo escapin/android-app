@@ -6,20 +6,15 @@ import androidx.browser.customtabs.CustomTabsIntent
 import com.escapin.android.BuildConfig
 import androidx.core.net.toUri
 
+/** Result type and helpers for GitHub login */
+
 sealed interface GitHubSignInResult {
     data class Code(val code: String) : GitHubSignInResult // One-time code (60 seconds)
 
     data class Error(val message: String) : GitHubSignInResult
 }
 
-/**
- * GitHub login
- *
- * 1. The app opens `GET {API}/auth/github` in a Custom Tab: the backend redirects to GitHub
- * 2. The user grants authorization on GitHub, which then returns to the backend (`/auth/github/callback`)
- * 3. The backend creates or retrieves the account, then redirects to `escapin://auth/github?code=...`
- * 4. The app captures this link (via MainActivity’s intent filter) and exchanges the code for the tokens
- */
+/** Flow: Custom Tab to backend, then GitHub, then escapin://auth/github?code=... back to MainActivity */
 object GitHubAuth {
     private const val SCHEME = "escapin"
     private const val HOST = "auth"

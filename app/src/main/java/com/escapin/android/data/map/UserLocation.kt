@@ -28,7 +28,7 @@ import org.maplibre.spatialk.geojson.Position
 private const val LOCATION_UPDATE_INTERVAL_MS = 3_000L
 private const val LOCATION_MIN_DISTANCE_METERS = 5f
 
-/** User location state via Android's [LocationManager] with no extra dependencies. */
+/** User location state via Android's [LocationManager] with no extra dependencies */
 @Stable
 class UserLocationState internal constructor(initialPermission: Boolean) {
     var hasPermission: Boolean by mutableStateOf(initialPermission)
@@ -42,10 +42,7 @@ class UserLocationState internal constructor(initialPermission: Boolean) {
     fun requestPermission() = requester()
 }
 
-/**
- * Tracks user location while active once permission is granted.
- * Requires location permissions in the manifest.
- */
+/** Tracks the user location while active; needs location permissions in the manifest */
 @SuppressLint("MissingPermission")
 @Composable
 fun rememberUserLocation(onPermissionResult: (Boolean) -> Unit = {}): UserLocationState {
@@ -114,10 +111,12 @@ private fun availableProviders(context: Context): List<String> {
     if (context.hasFineLocationPermission()) {
         providers += LocationManager.GPS_PROVIDER
     }
+
     providers += LocationManager.NETWORK_PROVIDER
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         providers += LocationManager.FUSED_PROVIDER
     }
+
     return providers
 }
 
@@ -133,6 +132,7 @@ private fun requestProviderUpdates(
         if (state.position == null) {
             manager.getLastKnownLocation(provider)?.let(listener::onLocationChanged)
         }
+
         manager.requestLocationUpdates(
             provider,
             LOCATION_UPDATE_INTERVAL_MS,
@@ -140,6 +140,7 @@ private fun requestProviderUpdates(
             listener,
             Looper.getMainLooper(),
         )
+
     } catch (_: SecurityException) {
         // Permission missing for this provider
     } catch (_: IllegalArgumentException) {

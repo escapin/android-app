@@ -46,12 +46,8 @@ import com.escapin.android.ui.theme.Sizes
 import com.escapin.android.ui.theme.Spacing
 import com.escapin.android.ui.theme.StatNumber
 
-// Morceaux de la page Profil, aussi utilisés par ProfilEditScreen (bannière, avatar).
+/** Building blocks of the profile screens: banner, avatar, stats, country chips and trip row */
 
-/**
- * Grande image en haut du profil. Sans image ([url] `null`), un fond crème uni la remplace :
- * la page garde la même mise en page.
- */
 @Composable
 internal fun ProfilBanniere(url: String?, modifier: Modifier = Modifier) {
     AsyncImage(
@@ -65,14 +61,9 @@ internal fun ProfilBanniere(url: String?, modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Avatar XL à bordure blanche du profil : la photo si [url] est fournie, sinon les initiales
- * de [nom] (comme « TA » sur la maquette).
- */
 @Composable
 internal fun ProfilAvatar(nom: String, seed: String, url: String?, modifier: Modifier = Modifier) {
-    // AppAvatar attend un Painter : Coil en fournit un qui charge l'image (URL ou content://).
-    // Un if, et pas un `?.let { }`, pour que le Painter soit null quand il n'y a pas de photo.
+    // Plain if, so the painter is null when there is no photo
     val photo = if (url != null) rememberAsyncImagePainter(url) else null
     AppAvatar(
         name = nom,
@@ -84,7 +75,6 @@ internal fun ProfilAvatar(nom: String, seed: String, url: String?, modifier: Mod
     )
 }
 
-/** Carte des trois chiffres « 39 pins | 9 pays | 24 amis ». */
 @Composable
 internal fun StatsCard(nbPins: Int, nbPays: Int, nbAmis: Int, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
@@ -92,8 +82,7 @@ internal fun StatsCard(nbPins: Int, nbPays: Int, nbAmis: Int, modifier: Modifier
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // IntrinsicSize.Min : la carte prend la hauteur de son contenu, et les traits
-            // verticaux (fillMaxHeight) s'arrêtent à cette hauteur.
+            // Min height keeps the vertical dividers as tall as the content
             .height(IntrinsicSize.Min)
             .clip(Shapes.medium)
             .background(colors.surface)
@@ -112,7 +101,7 @@ internal fun StatsCard(nbPins: Int, nbPays: Int, nbAmis: Int, modifier: Modifier
 @Composable
 private fun Stat(valeur: Int, libelle: String, modifier: Modifier = Modifier) {
     Column(
-        // TalkBack lit « 39 pins » d'un coup, plutôt que « 39 » puis « pins ».
+        // Screen reader reads the number and label as one phrase
         modifier = modifier.clearAndSetSemantics { contentDescription = "$valeur $libelle" },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -132,10 +121,6 @@ private fun StatSeparateur() {
     )
 }
 
-/**
- * Chips des pays visités : les quatre premiers, puis « +5 » pour le reste. Passent à la ligne
- * s'il n'y a pas la place (noms de pays longs, petit écran).
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PaysChips(pays: List<String>, modifier: Modifier = Modifier) {
@@ -153,7 +138,6 @@ internal fun PaysChips(pays: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Ligne de « Mes voyages » : vignette, titre, « Août 2026, 12 pins » et chevron. */
 @Composable
 internal fun VoyageRow(voyage: Voyage, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
@@ -161,7 +145,7 @@ internal fun VoyageRow(voyage: Voyage, onClick: () -> Unit, modifier: Modifier =
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // TalkBack lit la ligne d'un bloc : « Grèce - Cyclades, Août 2026, 12 pins ».
+            // Screen reader reads the whole row as one block
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Spacing.s),
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -176,6 +160,7 @@ internal fun VoyageRow(voyage: Voyage, onClick: () -> Unit, modifier: Modifier =
                 .clip(Shapes.small)
                 .background(colors.containerWarm),
         )
+
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
             Text(
                 text = voyage.titre,
@@ -184,6 +169,7 @@ internal fun VoyageRow(voyage: Voyage, onClick: () -> Unit, modifier: Modifier =
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+
             Text(
                 text = pluralStringResource(
                     R.plurals.profil_trip_meta,
@@ -195,6 +181,7 @@ internal fun VoyageRow(voyage: Voyage, onClick: () -> Unit, modifier: Modifier =
                 color = colors.textSecondary,
             )
         }
+
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
@@ -204,9 +191,7 @@ internal fun VoyageRow(voyage: Voyage, onClick: () -> Unit, modifier: Modifier =
     }
 }
 
-// ─── Previews ───────────────────────────────────────────────
-
-@Preview(showBackground = true, name = "Chiffres + pays")
+@Preview(showBackground = true, name = "Facts + Countries")
 @Composable
 private fun StatsEtPaysPreview() {
     AppTheme {
@@ -223,7 +208,7 @@ private fun StatsEtPaysPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Ligne voyage")
+@Preview(showBackground = true, name = "Travel range")
 @Composable
 private fun VoyageRowPreview() {
     AppTheme {

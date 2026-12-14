@@ -30,11 +30,11 @@ import com.escapin.android.data.map.PinType
 import com.escapin.android.ui.theme.AppTheme
 import com.escapin.android.ui.theme.Spacing
 
-// Drawing of a pin
+/** Pin marker drawn on the map, with a larger touch area */
+
 private val PinWidth = 28.dp
 private val PinHeight = 38.dp
 
-// Touch area
 private val TouchWidth = 44.dp
 private val TouchHeight = 52.dp
 private const val SelectedScale = 1.3f
@@ -46,9 +46,6 @@ fun PinType.pinColor(): Color = when (this) {
     PinType.Custom -> AppTheme.colors.pinCustom
 }
 
-/**
- * Pin on the map
- */
 @Composable
 fun MapPinMarker(
     type: PinType,

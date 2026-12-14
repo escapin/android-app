@@ -2,22 +2,8 @@ package com.escapin.android.data.model
 
 import com.escapin.android.R
 
-/**
- * Le profil de l'utilisateur connecté, tel que la page Profil l'affiche.
- *
- * Les cinq champs modifiables (pseudo, prénom, nom, email, ville) et les deux images sont ceux de
- * la page « Modifier le profil ». Les chiffres, les pays et les voyages sont calculés par le back :
- * l'utilisateur ne les modifie pas.
- *
- * Correspondance avec le back (`GET /users/me`) : [id] = `id`, [prenom] = `name`, [nom] = `surname`,
- * [ville] = `homeCity`, [avatar] = `avatarMediaId`, [banniere] = `bannerMediaId` (des URL).
- * Le back ne donne pas encore [nbPins], [pays] ni [voyages] : ils restent vides.
- *
- * @param pseudo sans le « @ » (ex. `Tamara.Andorine`) : l'écran l'ajoute à l'affichage.
- * @param avatar URL de la photo de profil, ou `null` : l'avatar affiche alors les initiales.
- * @param banniere URL de la grande image en haut de la page, ou `null` : fond uni à la place.
- * @param pays pays visités, du plus récent au plus ancien (les chips sous les chiffres).
- */
+/** Profile of the signed-in user, Backend mapping: prenom = name, nom = surname, ville = homecity */
+
 data class Profil(
     val id: String,
     val pseudo: String,
@@ -32,20 +18,13 @@ data class Profil(
     val pays: List<String> = emptyList(),
     val voyages: List<Voyage> = emptyList(),
 ) {
-    /** « Tamara Andorine » : prénom puis nom, sans espace en trop si l'un des deux est vide. */
     val nomComplet: String get() = listOf(prenom, nom).filter { it.isNotBlank() }.joinToString(" ")
 
     /** Au moins un chiffre à montrer (pins, pays ou amis) : sinon la carte des chiffres est cachée. */
     val aDesChiffres: Boolean get() = nbPins > 0 || pays.isNotEmpty() || nbAmis > 0
 }
 
-/**
- * Un voyage de la liste « Mes voyages ».
- *
- * @param mois mois du voyage au format ISO `yyyy-MM` (ex. `2026-08`). La mise en forme
- *   « Août 2026 » est faite par l'écran.
- * @param photo URL de la vignette.
- */
+/** A trip to the profile list; [mois] is ISO yyyy-MM */
 data class Voyage(
     val id: String,
     val titre: String,
@@ -54,12 +33,12 @@ data class Voyage(
     val photo: String,
 )
 
-// ─── Faux profil pour les Previews et la démo, en attendant le back ───
+// Fake profile for previews and demo
 
 private val photoSantorin = "android.resource://com.escapin.android/${R.drawable.santorin}"
 
 val ProfilExemple = Profil(
-    // Identifiant choisi pour que l'avatar tombe sur le fond jaune de la maquette.
+    // Id chosen so the avatar gets the yellow background of the mockup.
     id = "tamara.andorine",
     pseudo = "Tamara.Andorine",
     prenom = "Tamara",

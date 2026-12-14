@@ -11,13 +11,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
+/** Place search (Photon) and place name lookup (Geocoder) for pins */
+
 data class PlaceSuggestion(val name: String, val detail: String, val latitude: Double, val longitude: Double)
 
 internal fun samePlace(lat: Double, lon: Double, p: PlaceSuggestion): Boolean {
     return abs(lat - p.latitude) < 0.003 && abs(lon - p.longitude) < 0.003
 }
 
-/** Photon (OpenStreetMap data): Suggestions whilst searching */
 internal suspend fun suggestPlaces(query: String, lat: Double, lon: Double): List<PlaceSuggestion>? {
     return withContext(Dispatchers.IO) {
         runCatching {

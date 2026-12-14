@@ -53,6 +53,7 @@ fun AppCheckbox(
                 disabledUncheckedColor = colors.disabled,
             ),
         )
+
         Text(
             text = label,
             style = labelSize,

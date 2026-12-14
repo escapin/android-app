@@ -9,12 +9,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.escapin.android.ui.theme.AppTheme
 
+/** Blue dot that shows where the user is on the map */
+
 private val DotBlue = Color(0xFF2F80ED)
 private val DotSize = 32.dp
 
-/**
- * User location dot (You are here)
- */
 @Composable
 fun UserLocationDot(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(DotSize)) {
@@ -25,7 +24,6 @@ fun UserLocationDot(modifier: Modifier = Modifier) {
         drawCircle(DotBlue, radius = r * 0.34f, center = center)
     }
 }
-
 
 @Preview(showBackground = true, name = "User location dot")
 @Composable

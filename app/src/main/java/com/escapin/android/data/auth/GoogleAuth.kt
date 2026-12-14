@@ -10,26 +10,20 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 
+/** Result type and call for Google sign-in with Credential Manager */
+
 sealed interface GoogleSignInResult {
-    /** [idToken] est à envoyer au backend, qui le vérifie avant de créer la session. */
+    /** Send [idToken] to the backend, which checks it before creating the session */
     data class Success(val idToken: String, val email: String, val displayName: String?) : GoogleSignInResult
 
-    /** L'utilisateur a fermé le sélecteur de compte. */
     data object Cancelled : GoogleSignInResult
 
     data class Error(val message: String) : GoogleSignInResult
 }
 
-/**
- * Ouvre le sélecteur de compte Google (Credential Manager) et renvoie le compte choisi.
- *
- * @param context doit être une Activity : Credential Manager y affiche sa bottom sheet.
- * @param webClientId ID client OAuth de type « Application Web » (Google Cloud Console), pas
- *   celui de type Android.
- */
+/** Opens the Google account picker; webClientId is the Web application OAuth client ID, not the Android one */
 suspend fun signInWithGoogle(context: Context, webClientId: String): GoogleSignInResult {
-    // GetSignInWithGoogleOption = flux du bouton « Se connecter avec Google » : propose tous les
-    // comptes de l'appareil, pas seulement ceux déjà autorisés.
+    // Sign-in-with-Google flow: lists all device accounts, not only already authorized ones
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build())
         .build()
@@ -41,13 +35,17 @@ suspend fun signInWithGoogle(context: Context, webClientId: String): GoogleSignI
         ) {
             val google = GoogleIdTokenCredential.createFrom(credential.data)
             GoogleSignInResult.Success(idToken = google.idToken, email = google.id, displayName = google.displayName)
+
         } else {
             GoogleSignInResult.Error("Type de credential inattendu : ${credential.type}")
         }
+
     } catch (_: GetCredentialCancellationException) {
         GoogleSignInResult.Cancelled
+
     } catch (e: GetCredentialException) {
         GoogleSignInResult.Error(e.message ?: e.type)
+
     } catch (e: GoogleIdTokenParsingException) {
         GoogleSignInResult.Error(e.message ?: "Token Google illisible")
     }
