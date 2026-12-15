@@ -2,6 +2,7 @@ package com.escapin.android.data.memory
 
 import com.escapin.android.data.auth.InMemoryTokenStorage
 import com.escapin.android.data.auth.SessionManager
+import com.escapin.android.data.local.FakePinDao
 import com.escapin.android.data.model.Memory
 import com.escapin.android.data.network.ApiClient
 import io.ktor.client.HttpClient
@@ -14,6 +15,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -35,7 +37,8 @@ class MemoryRepositoryTest {
             c = ApiClient.create(engine, "https://api.test/api/v1/", SessionManager(InMemoryTokenStorage()) { c })
             c
         }
-        val repository = MemoryRepository(MemoryApi(client))
+        val cache = FakePinDao()
+        val repository = MemoryRepository(MemoryApi(client), cache)
         fun paths() = requests.map { "${it.method.value} ${it.url.encodedPath}" }
     }
 
@@ -117,5 +120,32 @@ class MemoryRepositoryTest {
         val server = FakeServer { json("{}", HttpStatusCode.TooManyRequests) }
 
         assertEquals(MemoryResult.Failed(MemoryError.TooManyRequests), server.repository.load())
+    }
+
+    // Local database
+
+    @Test
+    fun load_savesPins_cachedGivesTheSameMemories() = runBlocking {
+        val server = FakeServer { json("[$santorini,$bare]") }
+
+        val loaded = (server.repository.load() as MemoryResult.Success).memories
+
+        assertEquals(loaded, server.repository.cached())
+    }
+
+    @Test
+    fun load_offline_keepsTheSavedMemories() = runBlocking {
+        var offline = false
+        val server = FakeServer { if (offline) throw IOException("offline") else json("[$santorini]") }
+        server.repository.load()
+        offline = true
+
+        assertEquals(MemoryResult.Failed(MemoryError.Network), server.repository.load())
+        assertEquals(listOf("7"), server.repository.cached().map { it.id })
+    }
+
+    @Test
+    fun cached_nothingSaved_isEmpty() = runBlocking {
+        assertEquals(emptyList<Memory>(), FakeServer { json("[]") }.repository.cached())
     }
 }

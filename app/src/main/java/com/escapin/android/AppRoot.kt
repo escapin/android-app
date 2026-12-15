@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import com.escapin.android.data.map.PinType
 import com.escapin.android.data.pin.PinDraft
 import com.escapin.android.ui.components.AppNavBar
 import com.escapin.android.ui.components.AppNavItem
+import com.escapin.android.ui.components.OfflineBanner
 import com.escapin.android.ui.screens.auth.AuthEvent
 import com.escapin.android.ui.screens.auth.AuthScreen
 import com.escapin.android.ui.screens.auth.AuthViewModel
@@ -66,6 +68,7 @@ fun AppRoot(
 
     val authState by authViewModel.state.collectAsStateWithLifecycle()
     val pinState by pinViewModel.state.collectAsStateWithLifecycle()
+    val online by app.networkMonitor.isOnline.collectAsStateWithLifecycle(initialValue = true)
 
     var signedIn by rememberSaveable { mutableStateOf(SKIP_LOGIN_FOR_TESTING || app.tokenStore.hasSession()) }
     var tab by rememberSaveable { mutableIntStateOf(TAB_MAP) }
@@ -85,6 +88,8 @@ fun AppRoot(
 
     fun signOut() {
         app.tokenStore.clear()
+        // The saved data belongs to this account only
+        scope.launch { app.database.clear() }
         toast(context.getString(R.string.profile_error_session_expired))
         openFriend = null
         openMemory = null
@@ -119,6 +124,7 @@ fun AppRoot(
                 PinEvent.SessionExpired -> {
                     toast(context.getString(R.string.pin_error_session_expired))
                     pinViewModel.reset()
+                    app.database.clear()
                     addPinAt = null
                     signedIn = false
                 }
@@ -130,12 +136,15 @@ fun AppRoot(
     LaunchedEffect(authViewModel) {
         authViewModel.events.collect { event ->
             when (event) {
+                // Cleared before the first load, in case data of another account is still saved
                 is AuthEvent.SignedUp -> {
                     toast(context.getString(R.string.sign_up_success, event.username))
+                    app.database.clear()
                     signedIn = true
                 }
                 AuthEvent.SignedIn -> {
                     toast(context.getString(R.string.sign_in_success))
+                    app.database.clear()
                     signedIn = true
                 }
                 AuthEvent.GithubFailed -> toast(context.getString(R.string.auth_github_failed))
@@ -167,10 +176,14 @@ fun AppRoot(
             val showNavBar = pin == null && openFriend == null && openMemory == null
 
             Column(modifier = Modifier.fillMaxSize()) {
+                OfflineBanner(visible = !online)
+
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
+                        // The offline banner already sits below the status bar
+                        .then(if (!online) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)
                         // The nav bar already sits above the system navigation bar
                         .then(if (showNavBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
                 ) {

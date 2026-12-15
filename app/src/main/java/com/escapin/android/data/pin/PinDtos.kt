@@ -14,7 +14,7 @@ data class FriendDto(
     val avatarMediaId: String? = null,
 )
 
-/** Response POST /media (also used in [PinDto.photos]) */
+/** Response POST /media */
 @Serializable
 data class MediaDto(
     val id: String,
@@ -37,21 +37,4 @@ data class CreatePinBody(
     val visibility: String,
 )
 
-/** Response of POST /pins, GET /me/pins and GET /me/friends/pins */
-@Serializable
-data class PinDto(
-    val id: Long,
-    val owner: FriendDto,
-    val title: String,
-    val description: String? = null,
-    val place: String? = null,
-    val countryCode: String? = null,
-    val latitude: Double,
-    val longitude: Double,
-    val pinDate: String,
-    val visibility: String,
-    val favorite: Boolean = false,
-    val createdAt: String,
-    val participants: List<FriendDto> = emptyList(),
-    val photos: List<MediaDto> = emptyList(),
-)
+// Pins themselves use memory.PinDto, shared with the memories, the profile and the local database
