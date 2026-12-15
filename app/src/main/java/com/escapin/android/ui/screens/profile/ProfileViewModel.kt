@@ -50,6 +50,11 @@ class ProfileViewModel(private val repository: ProfileRepository) : ViewModel() 
         _state.update { it.copy(loading = true, loadError = null) }
 
         viewModelScope.launch {
+            // Profile of the last connection right away, also shown offline
+            if (_state.value.profile == null) {
+                repository.cached()?.let { cached -> _state.update { it.copy(profile = cached) } }
+            }
+
             when (val result = repository.load()) {
                 is ProfileResult.Success -> _state.update { it.copy(loading = false, profile = result.profile) }
                 is ProfileResult.Failed -> {

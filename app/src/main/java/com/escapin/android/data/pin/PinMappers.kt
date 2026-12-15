@@ -3,6 +3,7 @@ package com.escapin.android.data.pin
 import android.text.format.DateUtils
 import com.escapin.android.data.map.MapPin
 import com.escapin.android.data.map.PinType
+import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.network.ApiError
 import java.text.SimpleDateFormat
 import java.util.Locale

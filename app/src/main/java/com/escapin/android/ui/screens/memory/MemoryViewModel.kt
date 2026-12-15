@@ -45,6 +45,12 @@ class MemoryViewModel(private val repository: MemoryRepository) : ViewModel() {
         _state.update { it.copy(loading = true, loadError = null) }
 
         viewModelScope.launch {
+            // Memories of the last connection right away, also shown offline
+            if (_state.value.memories == null) {
+                val cached = repository.cached()
+                if (cached.isNotEmpty()) _state.update { it.copy(memories = cached) }
+            }
+
             when (val result = repository.load()) {
                 is MemoryResult.Success -> _state.update {
                     it.copy(loading = false, memories = result.memories)

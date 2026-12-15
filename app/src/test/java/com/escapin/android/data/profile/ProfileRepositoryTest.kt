@@ -3,6 +3,7 @@ package com.escapin.android.data.profile
 import com.escapin.android.data.auth.InMemoryTokenStorage
 import com.escapin.android.data.auth.LoginBody
 import com.escapin.android.data.auth.SessionManager
+import com.escapin.android.data.local.FakeProfileDao
 import com.escapin.android.data.model.Profile
 import com.escapin.android.data.network.ApiClient
 import io.ktor.client.HttpClient
@@ -52,7 +53,8 @@ class ProfileRepositoryTest {
             c
         }
 
-        val repository = ProfileRepository(ProfileApi(client)) { image }
+        val cache = FakeProfileDao()
+        val repository = ProfileRepository(ProfileApi(client), { image }, cache)
 
         fun paths() = requests.map { "${it.method.value} ${it.url.encodedPath}" }
     }
@@ -340,5 +342,45 @@ class ProfileRepositoryTest {
         assertTrue(isNewImage("content://media/picker/1"))
         assertFalse(isNewImage("https://s3.test/avatar.jpg"))
         assertFalse(isNewImage(null))
+    }
+
+    // Local database
+
+    @Test
+    fun load_savesProfile_cachedGivesItBack() = runBlocking {
+        val server = FakeServer { request ->
+            when (request.url.encodedPath) {
+                "/api/v1/users/me" -> json(profileJson)
+                "/api/v1/me/friends" -> json("""[{"id":1,"pseudo":"a","name":null},{"id":2,"pseudo":"b"}]""")
+                "/api/v1/me/pins" -> json("[]")
+                else -> error("unexpected: ${request.url}")
+            }
+        }
+
+        server.repository.load()
+
+        assertEquals(shownProfile, server.repository.cached())
+    }
+
+    @Test
+    fun load_failing_keepsTheSavedProfile() = runBlocking {
+        var failing = false
+        val server = FakeServer { request ->
+            when {
+                failing -> json("{}", HttpStatusCode.InternalServerError)
+                request.url.encodedPath == "/api/v1/users/me" -> json(profileJson)
+                else -> json("[]")
+            }
+        }
+        server.repository.load()
+        failing = true
+
+        assertEquals(ProfileResult.Failed(ProfileError.Server), server.repository.load())
+        assertEquals("tamara.andorine", server.repository.cached()?.username)
+    }
+
+    @Test
+    fun cached_nothingSaved_isNull() = runBlocking {
+        assertNull(FakeServer { json("{}") }.repository.cached())
     }
 }

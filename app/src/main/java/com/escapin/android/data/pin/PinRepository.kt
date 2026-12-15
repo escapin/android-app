@@ -1,14 +1,18 @@
 package com.escapin.android.data.pin
 
 import com.escapin.android.data.auth.SessionManager
+import com.escapin.android.data.local.PinDao
+import com.escapin.android.data.local.load
+import com.escapin.android.data.local.save
 import com.escapin.android.data.map.MapPin
 import com.escapin.android.data.map.PinType
+import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.network.ApiError
 import com.escapin.android.data.network.ApiResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
-/** Loads and creates pins, including photo upload */
+/** Loads and creates pins, including photo upload, and keeps the last loaded pins for offline use */
 
 sealed interface LoadPinsOutcome {
     data class Success(val pins: List<MapPin>) : LoadPinsOutcome
@@ -25,8 +29,9 @@ class PinRepository(
     private val session: SessionManager,
     private val photos: PhotoPreparer,
     private val places: PlaceResolver,
+    private val cache: PinDao,
 ) {
-    /** GET /me/pins + GET /me/friends/pins */
+    /** GET /me/pins + GET /me/friends/pins, saved in the local database when both succeed */
     suspend fun loadPins(): LoadPinsOutcome = coroutineScope {
         val mineRequest = async { session.authorized { api.myPins(it) } }
         val friendsRequest = async { session.authorized { api.friendsPins(it) } }
@@ -37,12 +42,21 @@ class PinRepository(
         when {
             mine is ApiResult.Failure -> LoadPinsOutcome.Failure(mine.error.toPinError())
             friends is ApiResult.Failure -> LoadPinsOutcome.Failure(friends.error.toPinError())
-            else -> LoadPinsOutcome.Success(
-                (mine as ApiResult.Success).value.map { it.toMapPin(PinType.Mine) } +
-                    (friends as ApiResult.Success).value.map { it.toMapPin(PinType.Friends) },
-            )
+            else -> {
+                val minePins = (mine as ApiResult.Success).value
+                val friendsPins = (friends as ApiResult.Success).value
+                cache.save(mine = true, minePins)
+                cache.save(mine = false, friendsPins)
+                LoadPinsOutcome.Success(mapPins(minePins, friendsPins))
+            }
         }
     }
+
+    /** Pins of the last successful load, empty if none was saved */
+    suspend fun cachedPins(): List<MapPin> = mapPins(cache.load(mine = true), cache.load(mine = false))
+
+    private fun mapPins(mine: List<PinDto>, friends: List<PinDto>): List<MapPin> =
+        mine.map { it.toMapPin(PinType.Mine) } + friends.map { it.toMapPin(PinType.Friends) }
 
     /** Gets friends if needed, uploads the photos, then creates the pin */
     suspend fun createPin(pin: NewPin): CreatePinOutcome {

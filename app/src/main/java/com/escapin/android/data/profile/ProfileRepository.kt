@@ -1,5 +1,8 @@
 package com.escapin.android.data.profile
 
+import com.escapin.android.data.local.ProfileDao
+import com.escapin.android.data.local.toEntity
+import com.escapin.android.data.local.toProfile
 import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.model.Profile
 import com.escapin.android.data.network.ApiError
@@ -36,7 +39,9 @@ enum class ProfileError {
 class ProfileRepository(
     private val api: ProfileApi,
     private val imageFileReader: ImageFileReader,
+    private val cache: ProfileDao,
 ) {
+    /** Loads the profile and saves it in the local database */
     suspend fun load(): ProfileResult {
         val dto = when (val response = api.myProfile()) {
             is ApiResult.Failure -> return ProfileResult.Failed(response.error.toProfileError())
@@ -46,13 +51,16 @@ class ProfileRepository(
         val friendCount = (api.myFriends() as? ApiResult.Success)?.value?.size ?: 0
         val pins = (api.myPins() as? ApiResult.Success)?.value.orEmpty()
 
-        return ProfileResult.Success(
-            toProfile(dto, friendCount = friendCount).copy(
-                pinCount = pins.size,
-                countries = visitedCountries(pins),
-            ),
+        val profile = toProfile(dto, friendCount = friendCount).copy(
+            pinCount = pins.size,
+            countries = visitedCountries(pins),
         )
+        cache.replace(profile.toEntity())
+        return ProfileResult.Success(profile)
     }
+
+    /** Profile of the last successful load or save, null if none was saved */
+    suspend fun cached(): Profile? = cache.get()?.toProfile()
 
     /** Saves [after] compared to [before], stats are kept from [before] since PATCH does not return them */
     suspend fun save(before: Profile, after: Profile): ProfileResult {
@@ -83,13 +91,15 @@ class ProfileRepository(
         if (body.isEmpty) return ProfileResult.Success(before)
 
         return when (val response = api.modifier(body)) {
-            is ApiResult.Success -> ProfileResult.Success(
-                toProfile(response.value, friendCount = before.friendCount).copy(
+            is ApiResult.Success -> {
+                val saved = toProfile(response.value, friendCount = before.friendCount).copy(
                     pinCount = before.pinCount,
                     countries = before.countries,
                     trips = before.trips,
-                ),
-            )
+                )
+                cache.replace(saved.toEntity())
+                ProfileResult.Success(saved)
+            }
             is ApiResult.Failure -> {
                 val error = response.error
                 // The backend does not handle duplicate emails yet: the database refuses and it answers 500
