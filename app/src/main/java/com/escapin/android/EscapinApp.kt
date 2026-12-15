@@ -7,9 +7,11 @@ import com.escapin.android.data.auth.SessionManager
 import com.escapin.android.data.auth.TokenStore
 import com.escapin.android.data.friends.FriendsApi
 import com.escapin.android.data.friends.FriendsRepository
+import com.escapin.android.data.local.AppDatabase
 import com.escapin.android.data.memory.MemoryApi
 import com.escapin.android.data.memory.MemoryRepository
 import com.escapin.android.data.network.ApiClient
+import com.escapin.android.data.network.NetworkMonitor
 import com.escapin.android.data.pin.PhotoPreparer
 import com.escapin.android.data.pin.PinApi
 import com.escapin.android.data.pin.PinRepository
@@ -19,18 +21,22 @@ import com.escapin.android.data.profile.ProfileApi
 import com.escapin.android.data.profile.ProfileRepository
 import io.ktor.client.HttpClient
 
-/** Application class that holds the shared HTTP client, session and repositories */
+/** Application class that holds the shared HTTP client, session, local database and repositories */
 
 class EscapinApp : Application() {
     val tokenStore by lazy { TokenStore(this) }
     // Explicit types because sessionManager and httpClient refer to each other
     val sessionManager: SessionManager by lazy { SessionManager(tokenStore) { httpClient } }
     val httpClient: HttpClient by lazy { ApiClient.create(BuildConfig.API_BASE_URL, sessionManager) }
+    val database by lazy { AppDatabase.create(this) }
+    val networkMonitor by lazy { NetworkMonitor(this) }
     val authRepository by lazy { AuthRepository(AuthApi(httpClient), tokenStore) }
     val pinRepository by lazy {
-        PinRepository(PinApi(httpClient), sessionManager, PhotoPreparer(this), PlaceResolver(this))
+        PinRepository(PinApi(httpClient), sessionManager, PhotoPreparer(this), PlaceResolver(this), database.pinDao())
     }
-    val profileRepository by lazy { ProfileRepository(ProfileApi(httpClient), AndroidImageFileReader(this)) }
-    val memoryRepository by lazy { MemoryRepository(MemoryApi(httpClient)) }
-    val friendsRepository: FriendsRepository by lazy { FriendsRepository(FriendsApi(httpClient)) }
+    val profileRepository by lazy {
+        ProfileRepository(ProfileApi(httpClient), AndroidImageFileReader(this), database.profileDao())
+    }
+    val memoryRepository by lazy { MemoryRepository(MemoryApi(httpClient), database.pinDao()) }
+    val friendsRepository: FriendsRepository by lazy { FriendsRepository(FriendsApi(httpClient), database.friendDao()) }
 }

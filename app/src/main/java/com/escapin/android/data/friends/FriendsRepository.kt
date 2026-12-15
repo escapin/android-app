@@ -1,5 +1,9 @@
 package com.escapin.android.data.friends
 
+import com.escapin.android.data.local.FriendDao
+import com.escapin.android.data.local.save
+import com.escapin.android.data.local.toFriend
+import com.escapin.android.data.local.toRequest
 import com.escapin.android.data.memory.PinDto
 import com.escapin.android.data.model.Friend
 import com.escapin.android.data.model.FriendActivity
@@ -59,9 +63,10 @@ sealed interface PublicProfileResult {
     data class Failed(val error: FriendsError) : PublicProfileResult
 }
 
-/** Friends data from the backend, with avatar URLs and public profiles cached in memory */
+/** Friends data from the backend, with avatar URLs and public profiles cached in memory, lists in the local database */
 class FriendsRepository(
     private val api: FriendsApi,
+    private val cache: FriendDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private class Cached<T>(val value: T, val storedAt: Long)
@@ -110,7 +115,23 @@ class FriendsRepository(
             )
         }
         recentFriends = friends
+        cache.save(friends, requests)
         FriendsResult.Success(friends = friends, requests = requests)
+    }
+
+    /** Lists of the last successful load, null if none was saved */
+    suspend fun cachedLists(): FriendsResult.Success? {
+        val friends = cache.friends().map { it.toFriend() }
+        val requests = cache.requests().map { it.toRequest() }
+        if (friends.isEmpty() && requests.isEmpty()) return null
+        recentFriends = friends
+        return FriendsResult.Success(friends = friends, requests = requests)
+    }
+
+    /** Keeps the lists changed by an accept, decline or remove, so offline shows them as they are now */
+    suspend fun saveLists(friends: List<Friend>, requests: List<FriendRequest>) {
+        recentFriends = friends
+        cache.save(friends, requests)
     }
 
     /** [query] must already be checked by [searchQuery] */

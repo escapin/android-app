@@ -2,6 +2,7 @@ package com.escapin.android.data.friends
 
 import com.escapin.android.data.auth.InMemoryTokenStorage
 import com.escapin.android.data.auth.SessionManager
+import com.escapin.android.data.local.FakeFriendDao
 import com.escapin.android.data.model.Friend
 import com.escapin.android.data.model.FriendActivity
 import com.escapin.android.data.model.FriendRequest
@@ -48,7 +49,8 @@ class FriendsRepositoryTest {
             c
         }
 
-        val repository = FriendsRepository(FriendsApi(client)) { now }
+        val cache = FakeFriendDao()
+        val repository = FriendsRepository(FriendsApi(client), cache) { now }
 
         fun paths() = requests.map { "${it.method.value} ${it.url.encodedPath}" }
     }
@@ -328,5 +330,34 @@ class FriendsRepositoryTest {
         assertEquals(1_765_620_000_000L, instantMillis("2025-12-13T11:00:00+01:00"))
         assertEquals(1_765_620_000_000L, instantMillis("2025-12-13T10:00Z"))
         assertNull(instantMillis("hier"))
+    }
+
+    // Local database
+
+    @Test
+    fun load_savesLists_aNewRepositoryGivesThemBack() = runBlocking {
+        val server = fullServer()
+        val loaded = server.repository.load() as FriendsResult.Success
+
+        // Same database after an app restart: nothing in memory anymore
+        val restarted = FriendsRepository(FriendsApi(server.client), server.cache)
+
+        assertEquals(loaded, restarted.cachedLists())
+        assertEquals("lina.b", restarted.cached("lina.b")?.username)
+    }
+
+    @Test
+    fun cachedLists_nothingSaved_isNull() = runBlocking {
+        assertNull(fullServer().repository.cachedLists())
+    }
+
+    @Test
+    fun saveLists_replacesTheSavedLists() = runBlocking {
+        val server = fullServer()
+        val loaded = server.repository.load() as FriendsResult.Success
+
+        server.repository.saveLists(loaded.friends.drop(1), emptyList())
+
+        assertEquals(FriendsResult.Success(loaded.friends.drop(1), emptyList()), server.repository.cachedLists())
     }
 }
