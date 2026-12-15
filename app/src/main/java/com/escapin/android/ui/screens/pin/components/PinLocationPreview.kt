@@ -18,11 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.escapin.android.ui.screens.map.components.rememberMapStyle
 import com.escapin.android.R
 import com.escapin.android.ui.components.AppButton
 import com.escapin.android.ui.components.AppButtonVariant
@@ -39,7 +39,6 @@ import org.maplibre.spatialk.geojson.Position
 
 /** Small map that shows where the pin will be */
 
-private const val MAP_STYLE_ASSET = "map_style.json"
 private const val PREVIEW_ZOOM = 14.0
 private val PreviewHeight = 150.dp
 private val PreviewShape = RoundedCornerShape(Radius.l)
@@ -66,10 +65,7 @@ internal fun PinLocationPreview(
         return
     }
 
-    val context = LocalContext.current
-    val styleJson = remember {
-        context.assets.open(MAP_STYLE_ASSET).bufferedReader().use { it.readText() }
-    }
+    val styleJson = rememberMapStyle()
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Json(styleJson),
         initialCameraPosition = CameraPosition(

@@ -3,8 +3,8 @@
   "name": "Escapin",
   "metadata": {
     "escapin:palette": {
-      "land": "#FFF0E0",
-      "building": "#F5E3D1",
+      "land": "#FFF6EA",
+      "building": "#F0DAC3",
       "green": "#C6EFC4",
       "sand": "#F9E7C9",
       "water": "#A0D4FF",
@@ -16,7 +16,8 @@
       "textWater": "#3F8FD2",
       "roadText": "#7B6F66",
       "poiDot": "#C7B3A1",
-      "poiText": "#6E6A7C"
+      "poiText": "#6E6A7C",
+      "roadCasing": "#E2CBB2"
     }
   },
   "center": [
@@ -40,7 +41,7 @@
       "id": "background",
       "type": "background",
       "paint": {
-        "background-color": "#FFF0E0"
+        "background-color": "#FFF6EA"
       }
     },
     {
@@ -168,7 +169,8 @@
       "source-layer": "building",
       "minzoom": 13,
       "paint": {
-        "fill-color": "#F5E3D1"
+        "fill-color": "#F0DAC3",
+        "fill-outline-color": "#E0C8AC"
       }
     },
     {
@@ -220,6 +222,275 @@
           3
         ]
       }
+    },
+    {
+      "id": "road_path_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "path",
+            "pedestrian",
+            "track"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#E2CBB2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          1.6,
+          18,
+          3.5
+        ]
+      },
+      "minzoom": 15
+    },
+    {
+      "id": "road_minor_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "minor",
+            "service"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#E2CBB2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          1.4,
+          15,
+          3.0,
+          18,
+          16.2
+        ]
+      },
+      "minzoom": 13
+    },
+    {
+      "id": "road_tertiary_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "tertiary",
+            "secondary"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#E2CBB2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          1.4,
+          11,
+          2.0,
+          14,
+          5.4,
+          18,
+          27.0
+        ]
+      },
+      "minzoom": 8
+    },
+    {
+      "id": "road_primary_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "primary"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#E2CBB2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          1.5,
+          10,
+          2.2,
+          14,
+          6.75,
+          18,
+          32.4
+        ]
+      },
+      "minzoom": 6
+    },
+    {
+      "id": "road_motorway_casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "motorway",
+            "trunk"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#E2CBB2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          1.5,
+          10,
+          2.5,
+          14,
+          8.1,
+          18,
+          37.8
+        ]
+      },
+      "minzoom": 5
     },
     {
       "id": "road_path",
@@ -542,109 +813,407 @@
       }
     },
     {
-      "id": "poi_dot_more",
+      "id": "poi_dot_t1",
       "type": "circle",
       "source": "openmaptiles",
       "source-layer": "poi",
-      "minzoom": 16,
+      "minzoom": 12,
       "filter": [
-        "all",
+        "any",
         [
-          "<=",
+          "in",
           [
             "get",
-            "rank"
+            "class"
           ],
-          40
-        ],
-        [
-          "!",
           [
-            "match",
+            "literal",
             [
-              "get",
-              "class"
-            ],
-            [
-              "bus",
-              "parking",
-              "bicycle_parking",
-              "entrance"
-            ],
-            true,
-            false
+              "lodging",
+              "attraction",
+              "museum",
+              "castle",
+              "zoo",
+              "stadium",
+              "monument",
+              "harbor",
+              "airport"
+            ]
           ]
         ],
         [
-          ">",
+          "in",
           [
             "get",
-            "rank"
+            "subclass"
           ],
-          8
+          [
+            "literal",
+            [
+              "lodging",
+              "attraction",
+              "museum",
+              "castle",
+              "zoo",
+              "stadium",
+              "monument",
+              "harbor",
+              "airport"
+            ]
+          ]
         ]
       ],
       "paint": {
         "circle-radius": [
           "interpolate",
           [
-            "exponential",
-            1.2
+            "linear"
           ],
           [
             "zoom"
           ],
-          14,
-          2,
+          12,
+          3,
           18,
-          4.5
+          6
         ],
-        "circle-color": "#C7B3A1",
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lodging",
+            "campsite"
+          ],
+          "#E0568F",
+          [
+            "restaurant",
+            "fast_food",
+            "bar",
+            "cafe",
+            "ice_cream",
+            "bakery"
+          ],
+          "#F28C28",
+          [
+            "attraction",
+            "museum",
+            "castle",
+            "zoo",
+            "monument",
+            "theatre",
+            "cinema",
+            "art_gallery",
+            "stadium",
+            "library"
+          ],
+          "#7B5CD6",
+          [
+            "park",
+            "beach",
+            "swimming"
+          ],
+          "#3BA55D",
+          "#B8A08A"
+        ],
         "circle-stroke-color": "#FFFFFF",
-        "circle-stroke-width": 1
+        "circle-stroke-width": 1.5
       }
     },
     {
-      "id": "poi_label_more",
+      "id": "poi_label_t1",
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "poi",
-      "minzoom": 16,
+      "minzoom": 12.5,
       "filter": [
-        "all",
+        "any",
         [
-          "<=",
+          "in",
           [
             "get",
-            "rank"
+            "class"
           ],
-          40
-        ],
-        [
-          "!",
           [
-            "match",
+            "literal",
             [
-              "get",
-              "class"
-            ],
-            [
-              "bus",
-              "parking",
-              "bicycle_parking",
-              "entrance"
-            ],
-            true,
-            false
+              "lodging",
+              "attraction",
+              "museum",
+              "castle",
+              "zoo",
+              "stadium",
+              "monument",
+              "harbor",
+              "airport"
+            ]
           ]
         ],
         [
-          ">",
+          "in",
           [
             "get",
-            "rank"
+            "subclass"
           ],
-          8
+          [
+            "literal",
+            [
+              "lodging",
+              "attraction",
+              "museum",
+              "castle",
+              "zoo",
+              "stadium",
+              "monument",
+              "harbor",
+              "airport"
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name:fr"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Bold"
+        ],
+        "text-size": 12,
+        "text-anchor": "top",
+        "text-offset": [
+          0,
+          0.7
+        ],
+        "text-max-width": 7,
+        "symbol-sort-key": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lodging"
+          ],
+          0,
+          [
+            "attraction",
+            "museum",
+            "castle",
+            "monument",
+            "zoo"
+          ],
+          1,
+          [
+            "restaurant"
+          ],
+          2,
+          [
+            "cafe",
+            "bar",
+            "fast_food",
+            "ice_cream",
+            "bakery"
+          ],
+          3,
+          5
+        ],
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#4A4560",
+        "text-halo-color": "#FFF6EA",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "poi_dot_t2",
+      "type": "circle",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 14.5,
+      "filter": [
+        "any",
+        [
+          "in",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "literal",
+            [
+              "restaurant",
+              "cafe",
+              "bar",
+              "fast_food",
+              "ice_cream",
+              "bakery",
+              "park",
+              "beach",
+              "theatre",
+              "cinema",
+              "art_gallery",
+              "library",
+              "campsite",
+              "swimming"
+            ]
+          ]
+        ],
+        [
+          "in",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "literal",
+            [
+              "restaurant",
+              "cafe",
+              "bar",
+              "fast_food",
+              "ice_cream",
+              "bakery",
+              "park",
+              "beach",
+              "theatre",
+              "cinema",
+              "art_gallery",
+              "library",
+              "campsite",
+              "swimming"
+            ]
+          ]
+        ]
+      ],
+      "paint": {
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          3,
+          18,
+          6
+        ],
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lodging",
+            "campsite"
+          ],
+          "#E0568F",
+          [
+            "restaurant",
+            "fast_food",
+            "bar",
+            "cafe",
+            "ice_cream",
+            "bakery"
+          ],
+          "#F28C28",
+          [
+            "attraction",
+            "museum",
+            "castle",
+            "zoo",
+            "monument",
+            "theatre",
+            "cinema",
+            "art_gallery",
+            "stadium",
+            "library"
+          ],
+          "#7B5CD6",
+          [
+            "park",
+            "beach",
+            "swimming"
+          ],
+          "#3BA55D",
+          "#B8A08A"
+        ],
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 1.5
+      }
+    },
+    {
+      "id": "poi_label_t2",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 15.0,
+      "filter": [
+        "any",
+        [
+          "in",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "literal",
+            [
+              "restaurant",
+              "cafe",
+              "bar",
+              "fast_food",
+              "ice_cream",
+              "bakery",
+              "park",
+              "beach",
+              "theatre",
+              "cinema",
+              "art_gallery",
+              "library",
+              "campsite",
+              "swimming"
+            ]
+          ]
+        ],
+        [
+          "in",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "literal",
+            [
+              "restaurant",
+              "cafe",
+              "bar",
+              "fast_food",
+              "ice_cream",
+              "bakery",
+              "park",
+              "beach",
+              "theatre",
+              "cinema",
+              "art_gallery",
+              "library",
+              "campsite",
+              "swimming"
+            ]
+          ]
         ]
       ],
       "layout": {
@@ -666,52 +1235,105 @@
         "text-anchor": "top",
         "text-offset": [
           0,
-          0.6
+          0.7
         ],
         "text-max-width": 7,
         "symbol-sort-key": [
-          "get",
-          "rank"
-        ]
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lodging"
+          ],
+          0,
+          [
+            "attraction",
+            "museum",
+            "castle",
+            "monument",
+            "zoo"
+          ],
+          1,
+          [
+            "restaurant"
+          ],
+          2,
+          [
+            "cafe",
+            "bar",
+            "fast_food",
+            "ice_cream",
+            "bakery"
+          ],
+          3,
+          5
+        ],
+        "text-optional": true
       },
       "paint": {
-        "text-color": "#6E6A7C",
-        "text-halo-color": "#FFF0E0",
-        "text-halo-width": 1.2
+        "text-color": "#4A4560",
+        "text-halo-color": "#FFF6EA",
+        "text-halo-width": 1.5
       }
     },
     {
-      "id": "poi_dot_major",
+      "id": "poi_dot_t3",
       "type": "circle",
       "source": "openmaptiles",
       "source-layer": "poi",
-      "minzoom": 14,
+      "minzoom": 16.5,
       "filter": [
-        "all",
+        "any",
         [
-          "<=",
+          "in",
           [
             "get",
-            "rank"
+            "class"
           ],
-          8
+          [
+            "literal",
+            [
+              "shop",
+              "grocery",
+              "pharmacy",
+              "hospital",
+              "fuel",
+              "bank",
+              "place_of_worship",
+              "town_hall",
+              "bicycle_rental",
+              "post",
+              "clothing_store",
+              "hairdresser",
+              "school"
+            ]
+          ]
         ],
         [
-          "!",
+          "in",
           [
-            "match",
+            "get",
+            "subclass"
+          ],
+          [
+            "literal",
             [
-              "get",
-              "class"
-            ],
-            [
-              "bus",
-              "parking",
-              "bicycle_parking",
-              "entrance"
-            ],
-            true,
-            false
+              "shop",
+              "grocery",
+              "pharmacy",
+              "hospital",
+              "fuel",
+              "bank",
+              "place_of_worship",
+              "town_hall",
+              "bicycle_rental",
+              "post",
+              "clothing_store",
+              "hairdresser",
+              "school"
+            ]
           ]
         ]
       ],
@@ -719,54 +1341,117 @@
         "circle-radius": [
           "interpolate",
           [
-            "exponential",
-            1.2
+            "linear"
           ],
           [
             "zoom"
           ],
-          14,
-          2,
+          12,
+          3,
           18,
-          4.5
+          6
         ],
-        "circle-color": "#C7B3A1",
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lodging",
+            "campsite"
+          ],
+          "#E0568F",
+          [
+            "restaurant",
+            "fast_food",
+            "bar",
+            "cafe",
+            "ice_cream",
+            "bakery"
+          ],
+          "#F28C28",
+          [
+            "attraction",
+            "museum",
+            "castle",
+            "zoo",
+            "monument",
+            "theatre",
+            "cinema",
+            "art_gallery",
+            "stadium",
+            "library"
+          ],
+          "#7B5CD6",
+          [
+            "park",
+            "beach",
+            "swimming"
+          ],
+          "#3BA55D",
+          "#B8A08A"
+        ],
         "circle-stroke-color": "#FFFFFF",
-        "circle-stroke-width": 1
+        "circle-stroke-width": 1.5
       }
     },
     {
-      "id": "poi_label_major",
+      "id": "poi_label_t3",
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "poi",
-      "minzoom": 14,
+      "minzoom": 17.0,
       "filter": [
-        "all",
+        "any",
         [
-          "<=",
+          "in",
           [
             "get",
-            "rank"
+            "class"
           ],
-          8
+          [
+            "literal",
+            [
+              "shop",
+              "grocery",
+              "pharmacy",
+              "hospital",
+              "fuel",
+              "bank",
+              "place_of_worship",
+              "town_hall",
+              "bicycle_rental",
+              "post",
+              "clothing_store",
+              "hairdresser",
+              "school"
+            ]
+          ]
         ],
         [
-          "!",
+          "in",
           [
-            "match",
+            "get",
+            "subclass"
+          ],
+          [
+            "literal",
             [
-              "get",
-              "class"
-            ],
-            [
-              "bus",
-              "parking",
-              "bicycle_parking",
-              "entrance"
-            ],
-            true,
-            false
+              "shop",
+              "grocery",
+              "pharmacy",
+              "hospital",
+              "fuel",
+              "bank",
+              "place_of_worship",
+              "town_hall",
+              "bicycle_rental",
+              "post",
+              "clothing_store",
+              "hairdresser",
+              "school"
+            ]
           ]
         ]
       ],
@@ -785,22 +1470,51 @@
         "text-font": [
           "Noto Sans Regular"
         ],
-        "text-size": 11,
+        "text-size": 10.5,
         "text-anchor": "top",
         "text-offset": [
           0,
-          0.6
+          0.7
         ],
         "text-max-width": 7,
         "symbol-sort-key": [
-          "get",
-          "rank"
-        ]
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "lodging"
+          ],
+          0,
+          [
+            "attraction",
+            "museum",
+            "castle",
+            "monument",
+            "zoo"
+          ],
+          1,
+          [
+            "restaurant"
+          ],
+          2,
+          [
+            "cafe",
+            "bar",
+            "fast_food",
+            "ice_cream",
+            "bakery"
+          ],
+          3,
+          5
+        ],
+        "text-optional": true
       },
       "paint": {
-        "text-color": "#6E6A7C",
-        "text-halo-color": "#FFF0E0",
-        "text-halo-width": 1.2
+        "text-color": "#4A4560",
+        "text-halo-color": "#FFF6EA",
+        "text-halo-width": 1.5
       }
     },
     {
@@ -852,7 +1566,7 @@
       },
       "paint": {
         "text-color": "#3A3F5C",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       }
     },
@@ -1123,7 +1837,7 @@
       },
       "paint": {
         "text-color": "#3A3F5C",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       }
     },
@@ -1177,7 +1891,7 @@
       },
       "paint": {
         "text-color": "#3A3F5C",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       }
     },
@@ -1231,7 +1945,7 @@
       },
       "paint": {
         "text-color": "#3A3F5C",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       }
     },
@@ -1285,7 +1999,7 @@
       },
       "paint": {
         "text-color": "#3A3F5C",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       }
     },
@@ -1342,7 +2056,7 @@
       },
       "paint": {
         "text-color": "#8A8FA6",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       },
       "maxzoom": 9
@@ -1399,7 +2113,7 @@
       },
       "paint": {
         "text-color": "#3A3F5C",
-        "text-halo-color": "#FFF0E0",
+        "text-halo-color": "#FFF6EA",
         "text-halo-width": 1.5
       },
       "maxzoom": 7

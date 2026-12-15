@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
+import com.escapin.android.ui.screens.map.components.rememberMapStyle
 import com.escapin.android.R
 import com.escapin.android.data.map.MapItem
 import com.escapin.android.data.map.MapPin
@@ -85,7 +87,6 @@ import org.maplibre.spatialk.geojson.Position
 
 /** Main map screen: map, pins, clusters, search, filters and camera controls */
 
-private const val MAP_STYLE_ASSET = "map_style.json"
 private const val DEFAULT_LATITUDE = 50.0
 private const val DEFAULT_LONGITUDE = 10.0
 private const val DEFAULT_ZOOM = 3.5
@@ -101,6 +102,7 @@ private const val SAME_SPOT_DEG = 0.0005 // Pins closer than this count as the s
 private const val SAME_SPOT_ZOOM = 17.5
 private const val LOCATE_TIMEOUT_MS = 10_000L
 private val Building3DColor = Color(0xFFEBD3BC)
+private val Building3DDarkColor = Color(0xFF39325A)
 
 @Composable
 fun MapScreen(
@@ -126,9 +128,8 @@ fun MapScreen(
     var is3d by rememberSaveable { mutableStateOf(false) }
     var pendingLocate by remember { mutableStateOf(false) }
 
-    val styleJson = remember {
-        context.assets.open(MAP_STYLE_ASSET).bufferedReader().use { it.readText() }
-    }
+    val styleJson = rememberMapStyle()
+    val building3DColor = if (isSystemInDarkTheme()) Building3DDarkColor else Building3DColor
 
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Json(styleJson),
@@ -151,7 +152,7 @@ fun MapScreen(
                     sourceLayer = "building",
                     minZoom = 14f,
                     visible = is3d,
-                    color = const(Building3DColor),
+                    color = const(building3DColor),
                     opacity = const(0.95f),
                     height = feature["render_height"].asNumber(const(0f)),
                     base = feature["render_min_height"].asNumber(const(0f)),
